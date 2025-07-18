@@ -1,0 +1,361 @@
+/* 继承登录模态框的基础样式 */
+@import './LoginModal.css';
+
+.register-modal {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 450px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease;
+}
+
+.register-modal .modal-header {
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.back-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.back-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 进度指示器 */
+.progress-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.step-number {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+.step-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.progress-step.active .step-number {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+}
+
+.progress-step.active .step-label {
+  color: #6366f1;
+  font-weight: 600;
+}
+
+.progress-line {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  transition: width 0.3s ease;
+}
+
+/* 表单样式 */
+.register-form {
+  padding: 1.5rem;
+}
+
+.register-btn {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 1rem;
+}
+
+.register-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5b5bd6, #7c3aed);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.register-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.register-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 验证码步骤特殊样式 */
+.verification-step {
+  padding: 1rem 0;
+}
+
+.verification-info {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.verification-text {
+  font-size: 1rem;
+  color: #374151;
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+
+.verification-text strong {
+  color: #6366f1;
+  font-weight: 600;
+}
+
+.verification-hint {
+  font-size: 0.875rem;
+  color: #64748b;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* 表单组样式优化 */
+.register-form .form-group {
+  margin-bottom: 1.25rem;
+}
+
+.register-form .form-group:last-of-type {
+  margin-bottom: 1.5rem;
+}
+
+/* 密码强度指示器（可选功能） */
+.password-strength {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.strength-bar {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+}
+
+.strength-fill {
+  height: 100%;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+}
+
+.strength-weak .strength-fill {
+  width: 33%;
+  background: #ef4444;
+}
+
+.strength-medium .strength-fill {
+  width: 66%;
+  background: #f59e0b;
+}
+
+.strength-strong .strength-fill {
+  width: 100%;
+  background: #10b981;
+}
+
+.strength-text {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+  .register-modal {
+    max-width: 100%;
+    max-height: 95vh;
+  }
+  
+  .register-modal .modal-header {
+    padding: 1rem 1rem 0.75rem;
+  }
+  
+  .progress-indicator {
+    padding: 0.75rem 1rem;
+  }
+  
+  .step-number {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.8rem;
+  }
+  
+  .step-label {
+    font-size: 0.7rem;
+  }
+  
+  .progress-line {
+    margin: 0 0.75rem;
+  }
+  
+  .register-form {
+    padding: 1rem;
+  }
+  
+  .verification-info {
+    margin-bottom: 1rem;
+  }
+  
+  .verification-text {
+    font-size: 0.9rem;
+  }
+  
+  .verification-hint {
+    font-size: 0.8rem;
+  }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .register-modal {
+    background: #1f2937;
+    color: #f9fafb;
+  }
+  
+  .progress-indicator {
+    border-color: #374151;
+  }
+  
+  .step-number {
+    background: #374151;
+    color: #9ca3af;
+  }
+  
+  .step-label {
+    color: #9ca3af;
+  }
+  
+  .progress-step.active .step-label {
+    color: #a78bfa;
+  }
+  
+  .progress-line {
+    background: #374151;
+  }
+  
+  .verification-text {
+    color: #e5e7eb;
+  }
+  
+  .verification-text strong {
+    color: #a78bfa;
+  }
+  
+  .verification-hint {
+    color: #9ca3af;
+  }
+  
+  .back-btn {
+    color: #9ca3af;
+  }
+  
+  .back-btn:hover:not(:disabled) {
+    background: #374151;
+    color: #f9fafb;
+  }
+  
+  .strength-bar {
+    background: #374151;
+  }
+  
+  .strength-text {
+    color: #9ca3af;
+  }
+}
+
+/* 动画增强 */
+@keyframes stepTransition {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.register-form > * {
+  animation: stepTransition 0.3s ease;
+}
+
+/* 加载状态优化 */
+.register-form .form-input:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .register-form .form-input:disabled {
+    background: #2d3748;
+    color: #6b7280;
+  }
+} 

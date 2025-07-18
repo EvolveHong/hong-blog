@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hong.blogbackend.mapper.FrontendUserMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="FrontendUserResult" type="com.hong.blogbackend.entity.FrontendUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="email" column="email"/>
+        <result property="password" column="password"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="bio" column="bio"/>
+        <result property="website" column="website"/>
+        <result property="status" column="status"/>
+        <result property="lastLoginTime" column="last_login_time"/>
+        <result property="createdTime" column="created_time"/>
+    </resultMap>
+    
+    <!-- 基础查询字段 -->
+    <sql id="selectFields">
+        id, username, email, password, avatar_url, bio, website, status, last_login_time, created_time
+    </sql>
+    
+    <!-- 根据用户名查询用户 -->
+    <select id="findByUsername" resultMap="FrontendUserResult">
+        SELECT <include refid="selectFields"/>
+        FROM frontend_user
+        WHERE username = #{username} AND status = 1
+    </select>
+    
+    <!-- 根据邮箱查询用户 -->
+    <select id="findByEmail" resultMap="FrontendUserResult">
+        SELECT <include refid="selectFields"/>
+        FROM frontend_user
+        WHERE email = #{email} AND status = 1
+    </select>
+    
+    <!-- 根据用户名或邮箱查询用户 -->
+    <select id="findByUsernameOrEmail" resultMap="FrontendUserResult">
+        SELECT <include refid="selectFields"/>
+        FROM frontend_user
+        WHERE (username = #{account} OR email = #{account}) AND status = 1
+    </select>
+    
+    <!-- 根据ID查询用户 -->
+    <select id="findById" resultMap="FrontendUserResult">
+        SELECT <include refid="selectFields"/>
+        FROM frontend_user
+        WHERE id = #{id} AND status = 1
+    </select>
+    
+    <!-- 插入新用户 -->
+    <insert id="insert" parameterType="com.hong.blogbackend.entity.FrontendUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO frontend_user (
+            username, email, password, avatar_url, bio, website, status, created_time
+        ) VALUES (
+            #{username}, #{email}, #{password}, #{avatarUrl}, #{bio}, #{website}, 
+            COALESCE(#{status}, 1), COALESCE(#{createdTime}, NOW())
+        )
+    </insert>
+    
+    <!-- 更新用户信息 -->
+    <update id="updateById" parameterType="com.hong.blogbackend.entity.FrontendUser">
+        UPDATE frontend_user
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+            <if test="bio != null">bio = #{bio},</if>
+            <if test="website != null">website = #{website},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 更新最后登录时间 -->
+    <update id="updateLastLoginTime">
+        UPDATE frontend_user 
+        SET last_login_time = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 检查用户名是否存在 -->
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(1) 
+        FROM frontend_user 
+        WHERE username = #{username}
+    </select>
+    
+    <!-- 检查邮箱是否存在 -->
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(1) 
+        FROM frontend_user 
+        WHERE email = #{email}
+    </select>
+    
+    <!-- 软删除用户 -->
+    <update id="deleteById">
+        UPDATE frontend_user 
+        SET status = 0 
+        WHERE id = #{id}
+    </update>
+    
+</mapper> 

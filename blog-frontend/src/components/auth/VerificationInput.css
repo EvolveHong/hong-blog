@@ -1,0 +1,187 @@
+.verification-input {
+  width: 100%;
+}
+
+.verification-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.code-input-wrapper {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.code-input {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  letter-spacing: 0.1em;
+  transition: all 0.2s ease;
+  background: #ffffff;
+}
+
+.code-input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  background: #ffffff;
+}
+
+.code-input.error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.code-input.error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.send-code-btn {
+  padding: 0.875rem 1.25rem;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-code-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5b5bd6, #7c3aed);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.send-code-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.send-code-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.send-code-btn .loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.send-code-btn .loading::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.send-code-btn .countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-message, .success-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.error-message {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.success-message {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.error-icon, .success-icon {
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+.error-icon {
+  color: #ef4444;
+}
+
+.success-icon {
+  color: #22c55e;
+}
+
+/* 响应式设计 */
+@media (max-width: 480px) {
+  .code-input-wrapper {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .send-code-btn {
+    min-width: auto;
+    padding: 0.75rem 1rem;
+  }
+  
+  .code-input {
+    font-size: 16px; /* 防止iOS缩放 */
+  }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .code-input {
+    background: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
+  }
+  
+  .code-input:focus {
+    border-color: #6366f1;
+    background: #1f2937;
+  }
+  
+  .code-input.error {
+    background: #431e1e;
+    border-color: #ef4444;
+  }
+  
+  .error-message {
+    background: #2d1b1b;
+    color: #fca5a5;
+    border-color: #7f1d1d;
+  }
+  
+  .success-message {
+    background: #1a2e1a;
+    color: #86efac;
+    border-color: #166534;
+  }
+} 
