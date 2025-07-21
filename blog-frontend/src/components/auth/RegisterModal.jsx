@@ -175,15 +175,15 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
         username: formData.username.trim(),
         email: formData.email.trim(),
         password: formData.password,
-        verificationCode: formData.verificationCode
+        confirmPassword: formData.confirmPassword,
+        code: formData.verificationCode
       });
 
       if (response.success) {
         // 注册成功，自动登录
-        login(response.data.token, response.data.user);
+        login(response.data); // 只传 response.data
         onClose();
-        // 可以添加成功提示
-        console.log('注册成功:', response.data.user);
+        console.log('注册成功:', response.data.userInfo);
       } else {
         setErrors({
           submit: response.message || '注册失败，请重试'
@@ -405,14 +405,13 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
               <div className="verification-step">
                 <div className="verification-info">
                   <p className="verification-text">
-                    验证码已发送到您的邮箱：
+                    {/* 只在验证码已发送后显示邮箱提示，否则显示引导语 */}
                     <strong>{formData.email}</strong>
                   </p>
                   <p className="verification-hint">
-                    请检查您的邮箱（包括垃圾邮件文件夹），输入6位数字验证码
+                    请点击下方按钮发送验证码到您的邮箱，收到后输入6位数字验证码
                   </p>
                 </div>
-                
                 <VerificationInput
                   email={formData.email}
                   type="REGISTER"

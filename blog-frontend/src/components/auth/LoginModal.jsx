@@ -6,7 +6,7 @@ import './LoginModal.css';
 const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
   const { login } = useAuth();
   const [formData, setFormData] = useState({
-    username: '',
+    account: '',
     password: ''
   });
   const [errors, setErrors] = useState({});
@@ -16,7 +16,7 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
   // 重置表单
   useEffect(() => {
     if (isOpen) {
-      setFormData({ username: '', password: '' });
+      setFormData({ account: '', password: '' });
       setErrors({});
       setLoading(false);
       setShowPassword(false);
@@ -44,8 +44,8 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.username.trim()) {
-      newErrors.username = '请输入用户名或邮箱';
+    if (!formData.account.trim()) {
+      newErrors.account = '请输入用户名或邮箱';
     }
 
     if (!formData.password) {
@@ -70,16 +70,16 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
     
     try {
       const response = await authApi.login({
-        username: formData.username.trim(),
+        account: formData.account.trim(),
         password: formData.password
       });
 
       if (response.success) {
         // 登录成功，更新认证状态
-        login(response.data.token, response.data.user);
+        login(response.data);
         onClose();
         // 可以添加成功提示
-        console.log('登录成功:', response.data.user);
+        console.log('登录成功:', response.data.userInfo);
       } else {
         // 登录失败，显示错误信息
         setErrors({
@@ -146,24 +146,24 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
         <form className="login-form" onSubmit={handleSubmit}>
           {/* 用户名/邮箱输入 */}
           <div className="form-group">
-            <label htmlFor="username" className="form-label">
+            <label htmlFor="account" className="form-label">
               用户名或邮箱
             </label>
             <input
               type="text"
-              id="username"
-              name="username"
-              value={formData.username}
+              id="account"
+              name="account"
+              value={formData.account}
               onChange={handleInputChange}
               placeholder="请输入用户名或邮箱"
-              className={`form-input ${errors.username ? 'error' : ''}`}
+              className={`form-input ${errors.account ? 'error' : ''}`}
               disabled={loading}
               autoComplete="username"
             />
-            {errors.username && (
+            {errors.account && (
               <div className="error-message">
                 <i className="error-icon">⚠</i>
-                {errors.username}
+                {errors.account}
               </div>
             )}
           </div>

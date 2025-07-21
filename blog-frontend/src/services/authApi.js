@@ -5,11 +5,11 @@ import { httpUtils } from './httpClient';
  */
 export const authApi = {
   /**
-   * 发送邮箱验证码
+   * 发送邮箱验证码（注册/找回密码等）
    * @param {Object} data - { email, type }
    * @returns {Promise}
    */
-  sendCode: async (data) => {
+  sendVerificationCode: async (data) => {
     try {
       const response = await httpUtils.post('/api/auth/send-code', data);
       return response.data;
@@ -74,27 +74,13 @@ export const authApi = {
   },
 
   /**
-   * 检查用户名是否可用
-   * @param {string} username - 用户名
+   * 检查用户名和邮箱是否可用（合并检查）
+   * @param {Object} data - { username, email }
    * @returns {Promise}
    */
-  checkUsernameAvailable: async (username) => {
+  checkAvailability: async ({ username, email }) => {
     try {
-      const response = await httpUtils.get('/api/auth/check-username', { username });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * 检查邮箱是否可用
-   * @param {string} email - 邮箱
-   * @returns {Promise}
-   */
-  checkEmailAvailable: async (email) => {
-    try {
-      const response = await httpUtils.get('/api/auth/check-email', { email });
+      const response = await httpUtils.post('/api/auth/check-availability', { username, email });
       return response.data;
     } catch (error) {
       throw error;
