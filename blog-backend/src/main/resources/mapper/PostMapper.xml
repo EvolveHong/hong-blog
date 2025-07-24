@@ -154,4 +154,9 @@
         WHERE p.id = #{id} AND p.status = 1
     </select>
 
+    <!-- 增加文章浏览量 -->
+    <update id="incrementViewCount" parameterType="long">
+        UPDATE post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
 </mapper> 

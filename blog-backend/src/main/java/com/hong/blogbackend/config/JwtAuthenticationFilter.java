@@ -50,9 +50,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (token != null && jwtUtil.validateToken(token)) {
                 // 3. 从Token中获取用户信息
                 Long userId = jwtUtil.getUserIdFromToken(token);
-                String username = jwtUtil.getUsernameFromToken(token);
+                String role = jwtUtil.getRoleFromToken(token);
                 
-                if (userId != null && username != null) {
+                if (userId != null && role != null) {
                     // 4. 创建认证对象
                     UsernamePasswordAuthenticationToken authentication = 
                         new UsernamePasswordAuthenticationToken(
@@ -60,14 +60,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             null,            // credentials: 不需要密码
                             new ArrayList<>() // authorities: 暂时为空，后续可扩展权限
                         );
-                    
-                    // 5. 设置详细信息
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    
+                    // 5. 设置详细信息（包含role）
+                    authentication.setDetails(role);
                     // 6. 设置到Security上下文
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                    
-                    log.debug("JWT认证成功: userId={}, username={}", userId, username);
+                    log.debug("JWT认证成功: userId={}, role={}", userId, role);
                 }
             }
             
@@ -99,29 +96,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
-        
+
         // 跳过认证相关的API
         if (path.startsWith("/api/auth/")) {
             return true;
         }
-        
-        // 跳过公开的API
-        if (path.startsWith("/api/posts")) {
-            return true;
-        }
-        
         // 跳过静态资源
-        if (path.startsWith("/static/") || 
-            path.startsWith("/public/") || 
-            path.startsWith("/favicon.ico")) {
+        if (path.startsWith("/static/") || path.startsWith("/public/") || path.startsWith("/favicon.ico")) {
             return true;
         }
-        
-        // 跳过Actuator健康检查
+        // 跳过健康检查
         if (path.startsWith("/actuator/")) {
             return true;
         }
-        
         return false;
     }
 } 

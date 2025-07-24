@@ -69,7 +69,7 @@ public class AuthServiceImpl implements AuthService {
             userMapper.insert(user);
             
             // 5. 生成JWT Token
-            String token = jwtUtil.generateToken(user.getId(), user.getUsername());
+            String token = jwtUtil.generateToken(user.getId(), "frontend_user");
             
             // 6. 构建响应
             UserInfoDTO userInfo = convertToUserInfoDTO(user);
@@ -112,7 +112,7 @@ public class AuthServiceImpl implements AuthService {
         userMapper.updateLastLoginTime(user.getId());
         
         // 5. 生成JWT Token
-        String token = jwtUtil.generateToken(user.getId(), user.getUsername());
+        String token = jwtUtil.generateToken(user.getId(), "frontend_user");
         
         // 6. 构建响应
         UserInfoDTO userInfo = convertToUserInfoDTO(user);

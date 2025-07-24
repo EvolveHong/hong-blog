@@ -46,21 +46,11 @@ public interface PostMapper {
      * @return 文章详情
      */
     PostDetailDTO selectPostById(@Param("id") Long id);
-    
+
     /**
-     * 根据ID查询文章基本信息
+     * 增加文章浏览量
      * @param id 文章ID
-     * @return 文章实体
-     */
-    @Select("SELECT * FROM post WHERE id = #{id} AND status = 1")
-    Post selectById(@Param("id") Long id);
-    
-    /**
-     * 更新文章浏览量
-     * @param id 文章ID
-     * @param increment 增加数量
      * @return 影响行数
      */
-    @Update("UPDATE post SET view_count = view_count + #{increment} WHERE id = #{id}")
-    int updateViewCount(@Param("id") Long id, @Param("increment") Integer increment);
+    int incrementViewCount(@Param("id") Long id);
 } 

@@ -4,13 +4,16 @@ import com.hong.blogbackend.common.PageResponse;
 import com.hong.blogbackend.dto.PostDetailDTO;
 import com.hong.blogbackend.dto.PostListDTO;
 import com.hong.blogbackend.dto.TagDTO;
+import com.hong.blogbackend.entity.PostViewLog;
 import com.hong.blogbackend.mapper.PostMapper;
 import com.hong.blogbackend.mapper.TagMapper;
+import com.hong.blogbackend.mapper.ViewLogMapper;
 import com.hong.blogbackend.service.PostService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +27,7 @@ public class PostServiceImpl implements PostService {
     
     private final PostMapper postMapper;
     private final TagMapper tagMapper;
+    private final ViewLogMapper viewLogMapper;
     
     @Override
     public PageResponse<PostListDTO> getPostList(Integer current, Integer size, Integer categoryId, String keyword, String sort) {
@@ -72,5 +76,24 @@ public class PostServiceImpl implements PostService {
         
         log.info("查询文章详情完成：title={}", post.getTitle());
         return post;
+    }
+
+    @Override
+    @Transactional
+    public PostDetailDTO getPostDetailAndLog(Long postId, Long userId, String ip, String ua, String referer) {
+        // 1. 查详情
+        PostDetailDTO detail = postMapper.selectPostById(postId);
+        if (detail == null) throw new RuntimeException("文章不存在");
+        // 2. 增加浏览量
+        postMapper.incrementViewCount(postId);
+        // 3. 插入浏览日志
+        PostViewLog log = new PostViewLog();
+        log.setPostId(postId);
+        log.setUserId(userId);
+        log.setVisitorIp(ip);
+        log.setUserAgent(ua);
+        log.setReferer(referer);
+        viewLogMapper.insert(log);
+        return detail;
     }
 } 

@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
+import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpServletRequest;
+import com.hong.blogbackend.util.IpUtils;
 
 /**
  * 文章控制器
@@ -60,11 +63,42 @@ public class PostController {
      * @return 文章详情
      */
     @GetMapping("/{id}")
-    public ApiResponse<PostDetailDTO> getPostById(@PathVariable @Min(1) Long id) {
-        log.info("API: 获取文章详情 - id={}", id);
-        
+    public ApiResponse<PostDetailDTO> getPostDetail(
+        @PathVariable @Min(1) Long id,
+        Authentication authentication,
+        HttpServletRequest request
+    ) {
+        Long userId = null;
+        String role = null;
+        if (authentication != null && authentication.isAuthenticated()) {
+            userId = (Long) authentication.getPrincipal();
+            Object details = authentication.getDetails();
+            if (details instanceof String) {
+                role = (String) details;
+            }
+        }
+        if ("admin".equals(role)) {
+            // 管理员只查详情
+            try {
+                PostDetailDTO result = postService.getPostById(id);
+                return ApiResponse.success(result);
+            } catch (IllegalArgumentException e) {
+                log.warn("参数错误：{}", e.getMessage());
+                return ApiResponse.error(400, e.getMessage());
+            } catch (RuntimeException e) {
+                log.warn("业务异常：{}", e.getMessage());
+                return ApiResponse.error(404, e.getMessage());
+            } catch (Exception e) {
+                log.error("获取文章详情失败", e);
+                return ApiResponse.error("获取文章详情失败：" + e.getMessage());
+            }
+        }
+        // 非admin才收集ip、ua、referer
+        String ip = IpUtils.getClientIp(request);
+        String ua = request.getHeader("User-Agent");
+        String referer = request.getHeader("Referer");
         try {
-            PostDetailDTO result = postService.getPostById(id);
+            PostDetailDTO result = postService.getPostDetailAndLog(id, userId, ip, ua, referer);
             return ApiResponse.success(result);
         } catch (IllegalArgumentException e) {
             log.warn("参数错误：{}", e.getMessage());

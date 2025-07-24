@@ -26,4 +26,15 @@ public interface PostService {
      * @return 文章详情
      */
     PostDetailDTO getPostById(Long id);
+
+    /**
+     * 根据ID查询文章详情并更新访问量和访问日志
+     * @param postId 文章ID
+     * @param userId 用户ID
+     * @param ip 用户IP
+     * @param ua 用户代理
+     * @param referer 访问来源
+     * @return 文章详情
+     */
+    PostDetailDTO getPostDetailAndLog(Long postId, Long userId, String ip, String ua, String referer);
 } 

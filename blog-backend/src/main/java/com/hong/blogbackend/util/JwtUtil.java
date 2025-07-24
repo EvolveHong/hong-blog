@@ -28,13 +28,13 @@ public class JwtUtil {
     /**
      * 生成JWT Token
      */
-    public String generateToken(Long userId, String username) {
+    public String generateToken(Long userId, String role) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpiration);
         
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userId);
-        claims.put("username", username);
+        claims.put("role", role);
         
         return Jwts.builder()
                 .setClaims(claims)
@@ -54,11 +54,11 @@ public class JwtUtil {
     }
     
     /**
-     * 从token中获取用户名
+     * 从token中获取角色
      */
-    public String getUsernameFromToken(String token) {
+    public String getRoleFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
-        return claims != null ? (String) claims.get("username") : null;
+        return claims != null ? (String) claims.get("role") : null;
     }
     
     /**
