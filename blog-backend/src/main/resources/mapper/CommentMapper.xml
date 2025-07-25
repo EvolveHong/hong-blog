@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.hong.blogbackend.mapper.CommentMapper">
+
+    <!-- 插入评论 -->
+    <insert id="insert" parameterType="com.hong.blogbackend.entity.Comment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comment (post_id, parent_id, user_id, author_ip, content, status, like_count, created_time, updated_time)
+        VALUES (#{postId}, #{parentId}, #{userId}, #{authorIp}, #{content}, #{status}, #{likeCount}, NOW(), NOW())
+    </insert>
+
+    <!-- 评论列表项 resultMap -->
+    <resultMap id="CommentListItemResultMap" type="com.hong.blogbackend.dto.CommentListItemDTO">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="content" column="content"/>
+        <result property="authorIp" column="author_ip"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="replyCount" column="reply_count"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="replyToUsername" column="replyToUsername"/>
+        <association property="userInfo" javaType="com.hong.blogbackend.dto.CommentUserInfoDTO">
+            <result property="username" column="userInfo_username"/>
+            <result property="avatarUrl" column="userInfo_avatarUrl"/>
+        </association>
+    </resultMap>
+
+    <!-- 父评论分页查询 -->
+    <select id="selectParentComments" resultMap="CommentListItemResultMap">
+        SELECT c.id, c.user_id, c.content, c.author_ip, c.like_count, c.created_time,
+               (
+                 WITH RECURSIVE reply_tree AS (
+                   SELECT id FROM comment WHERE parent_id = c.id AND status = 1
+                   UNION ALL
+                   SELECT c2.id FROM comment c2
+                   INNER JOIN reply_tree rt ON c2.parent_id = rt.id
+                   WHERE c2.status = 1
+                 )
+                 SELECT COUNT(*) FROM reply_tree
+               ) AS reply_count,
+               u.username AS userInfo_username, u.avatar_url AS userInfo_avatarUrl,
+               c.parent_id, NULL AS replyToUsername
+        FROM comment c
+        LEFT JOIN frontend_user u ON c.user_id = u.id
+        WHERE c.post_id = #{postId} AND c.parent_id IS NULL AND c.status = 1
+        <if test="cursor != null">
+            AND c.id &lt; #{cursor}
+        </if>
+        ORDER BY c.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 平铺查询所有子孙评论（带回复对象信息） -->
+    <select id="selectReplyComments" resultMap="CommentListItemResultMap">
+        WITH RECURSIVE reply_tree AS (
+            SELECT * FROM comment WHERE parent_id = #{parentId} AND status = 1
+            UNION ALL
+            SELECT c.* FROM comment c
+            INNER JOIN reply_tree rt ON c.parent_id = rt.id
+            WHERE c.status = 1
+        )
+        SELECT c.id, c.user_id, c.content, c.author_ip, c.like_count, c.created_time,
+               NULL AS reply_count,
+               u.username AS userInfo_username, u.avatar_url AS userInfo_avatarUrl,
+               c.parent_id, pu.username AS replyToUsername
+        FROM reply_tree c
+        LEFT JOIN frontend_user u ON c.user_id = u.id
+        LEFT JOIN comment pc ON c.parent_id = pc.id
+        LEFT JOIN frontend_user pu ON pc.user_id = pu.id
+        <where>
+            <if test="cursor != null">
+                c.id &lt; #{cursor}
+            </if>
+        </where>
+        ORDER BY c.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 查询父评论的总回复数 -->
+    <select id="countReplies" resultType="int">
+        SELECT COUNT(*) FROM comment WHERE parent_id = #{parentId} AND status = 1
+    </select>
+</mapper>

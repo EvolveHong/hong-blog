@@ -110,7 +110,7 @@ public class EmailServiceImpl implements EmailService {
                 "<p>如果这不是您的操作，请忽略此邮件。</p>" +
                 "<hr style='margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;'>" +
                 "<p style='color: #666; font-size: 12px; text-align: center;'>此邮件由系统自动发送，请勿回复。</p>" +
-                "<p style='color: #666; font-size: 12px; text-align: center;'>© 2024 HongBlog. All rights reserved.</p>" +
+                "<p style='color: #666; font-size: 12px; text-align: center;'>© 2025 HongBlog. All rights reserved.</p>" +
                 "</div>" +
                 "</body>" +
                 "</html>";
@@ -137,7 +137,7 @@ public class EmailServiceImpl implements EmailService {
                 "<p style='color: #ef4444;'><strong>如果这不是您的操作，请立即检查账户安全！</strong></p>" +
                 "<hr style='margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;'>" +
                 "<p style='color: #666; font-size: 12px; text-align: center;'>此邮件由系统自动发送，请勿回复。</p>" +
-                "<p style='color: #666; font-size: 12px; text-align: center;'>© 2024 HongBlog. All rights reserved.</p>" +
+                "<p style='color: #666; font-size: 12px; text-align: center;'>© 2025 HongBlog. All rights reserved.</p>" +
                 "</div>" +
                 "</body>" +
                 "</html>";

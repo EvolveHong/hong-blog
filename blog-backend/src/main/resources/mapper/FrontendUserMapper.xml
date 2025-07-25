@@ -103,5 +103,9 @@
         SET status = 0 
         WHERE id = #{id}
     </update>
+
+    <select id="selectUserInfoById" resultType="com.hong.blogbackend.dto.CommentUserInfoDTO">
+        SELECT username, avatar_url FROM frontend_user WHERE id = #{id}
+    </select>
     
 </mapper> 

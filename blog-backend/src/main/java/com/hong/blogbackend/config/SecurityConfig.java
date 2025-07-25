@@ -62,6 +62,9 @@ public class SecurityConfig {
                 // 需要认证的接口：用户相关API
                 .requestMatchers("/api/user/**").authenticated()
                 
+//                // 需要认证的接口：评论相关API
+//                .requestMatchers("/api/comments/**").authenticated()
+                .requestMatchers("/api/comments/**").permitAll()
                 // 其他所有接口都需要认证
                 .anyRequest().authenticated()
             )

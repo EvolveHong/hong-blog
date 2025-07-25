@@ -159,4 +159,9 @@
         UPDATE post SET view_count = view_count + 1 WHERE id = #{id}
     </update>
 
+    <!-- 增加评论数 -->
+    <update id="incrementCommentCount" parameterType="long">
+        UPDATE post SET comment_count = comment_count + 1 WHERE id = #{id}
+    </update>
+
 </mapper> 

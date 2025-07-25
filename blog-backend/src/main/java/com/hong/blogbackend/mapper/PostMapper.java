@@ -53,4 +53,11 @@ public interface PostMapper {
      * @return 影响行数
      */
     int incrementViewCount(@Param("id") Long id);
+
+    /**
+     * 增加文章评论数
+     * @param id 文章ID
+     * @return 影响行数
+     */
+    int incrementCommentCount(@Param("id") Long id);
 } 

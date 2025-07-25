@@ -59,4 +59,11 @@ public interface FrontendUserMapper {
      * 根据ID删除用户（软删除，更新状态）
      */
     int deleteById(@Param("id") Long id);
+
+    /**
+     * 根据ID查询用户名和头像
+     * @param id 用户ID
+     * @return 用户信息
+     */
+    com.hong.blogbackend.dto.CommentUserInfoDTO selectUserInfoById(Long id);
 } 
