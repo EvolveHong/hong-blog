@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
+import com.hong.blogbackend.util.IpUtils;
 
 /**
  * 评论控制器
@@ -33,11 +34,8 @@ public class CommentController {
     public ApiResponse<Long> addComment(@RequestBody @Validated CommentAddRequest requestBody,
                                         Authentication authentication,
                                         HttpServletRequest request) {
-        Long userId = null;
-        if (authentication != null && authentication.isAuthenticated()) {
-            userId = (Long) authentication.getPrincipal();
-        }
-        String ip = request.getRemoteAddr();
+        Long userId = (Long) authentication.getPrincipal();
+        String ip = IpUtils.getClientIp(request);
         try {
             Long commentId = commentService.addComment(requestBody, userId, ip);
             return ApiResponse.success(commentId);
