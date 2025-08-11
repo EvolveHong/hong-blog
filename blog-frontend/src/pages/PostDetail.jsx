@@ -248,13 +248,13 @@ function ParentCommentList({ postId }) {
 
 // 评论区主组件
 function CommentSection({ postId }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openLoginModal } = useAuth();
   const [refreshFlag, setRefreshFlag] = useState(0);
   
   if (!isAuthenticated) {
     return (
       <div className="bg-white/80 rounded-lg p-8 mt-10 text-center text-gray-500 shadow">
-        请 <span className="text-purple-600 font-bold cursor-pointer">登录</span> 后查看和发布评论
+        请 <span className="text-purple-600 font-bold cursor-pointer" onClick={openLoginModal}>登录</span> 后查看和发布评论
       </div>
     );
   }

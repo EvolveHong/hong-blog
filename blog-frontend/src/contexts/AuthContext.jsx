@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import LoginModal from '../components/auth/LoginModal';
+import RegisterModal from '../components/auth/RegisterModal';
 
 // 创建认证上下文
 const AuthContext = createContext(null);
@@ -18,6 +20,8 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
 
   // 从localStorage获取token
   useEffect(() => {
@@ -128,6 +132,12 @@ export const AuthProvider = ({ children }) => {
     return isAuthenticated;
   };
 
+  // 模态框控制函数
+  const openLoginModal = () => setShowLoginModal(true);
+  const closeLoginModal = () => setShowLoginModal(false);
+  const openRegisterModal = () => setShowRegisterModal(true);
+  const closeRegisterModal = () => setShowRegisterModal(false);
+
   // 上下文值
   const value = {
     // 状态
@@ -135,6 +145,8 @@ export const AuthProvider = ({ children }) => {
     token,
     loading,
     isAuthenticated,
+    showLoginModal,
+    showRegisterModal,
     
     // 方法
     login,
@@ -144,6 +156,10 @@ export const AuthProvider = ({ children }) => {
     isTokenValid,
     getAuthHeader,
     hasPermission,
+    openLoginModal,
+    closeLoginModal,
+    openRegisterModal,
+    closeRegisterModal,
     
     // 便捷属性
     userId: user?.id,
@@ -155,8 +171,28 @@ export const AuthProvider = ({ children }) => {
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {showLoginModal && (
+        <LoginModal 
+          isOpen={showLoginModal} 
+          onClose={closeLoginModal}
+          onSwitchToRegister={() => {
+            closeLoginModal();
+            openRegisterModal();
+          }}
+        />
+      )}
+      {showRegisterModal && (
+        <RegisterModal 
+          isOpen={showRegisterModal} 
+          onClose={closeRegisterModal}
+          onSwitchToLogin={() => {
+            closeRegisterModal();
+            openLoginModal();
+          }}
+        />
+      )}
     </AuthContext.Provider>
   );
 };
 
-export default AuthContext; 
+export default AuthContext;
