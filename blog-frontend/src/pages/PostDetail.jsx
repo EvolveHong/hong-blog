@@ -418,7 +418,7 @@ const PostDetail = () => {
               style={{ position: 'fixed', left: 0, top: 'calc(4rem + 0.5rem)', width: '24.5%', height: 'fit-content' }}
             >
               <div className="h-full bg-white/80 rounded-lg shadow p-4 text-center text-gray-400">
-                左侧占位内容
+                更多功能正在开发中
               </div>
             </div>
             {/* 中间文章内容栏 */}
