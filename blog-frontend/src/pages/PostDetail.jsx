@@ -9,9 +9,10 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import 'highlight.js/styles/github.css';
 import { useAuth } from '../contexts/AuthContext';
+import { Icons } from '../components/icons';
 
 // 评论输入框组件
-function CommentInput({ postId, parentId, onSuccess }) {
+function CommentInput({ postId, parentId, onSuccess, onCancel, placeholder = '说点什么吧...' }) {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const handleSubmit = async () => {
@@ -26,16 +27,24 @@ function CommentInput({ postId, parentId, onSuccess }) {
     }
   };
   return (
-    <div className="mb-6">
+    <div className="mb-6 bg-gray-50 p-4 rounded-lg border-2 border-purple-200">
       <textarea
         className="w-full border rounded-lg p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400"
         rows={3}
-        placeholder={parentId ? `回复...` : '说点什么吧...'}
+        placeholder={placeholder}
         value={content}
         onChange={e => setContent(e.target.value)}
         disabled={loading}
+        autoFocus
       />
-      <div className="flex justify-end mt-2">
+      <div className="flex justify-end gap-2 mt-2">
+        {onCancel && (
+          <button
+            className="px-4 py-1.5 bg-gray-500 text-white rounded hover:bg-gray-600 disabled:opacity-60"
+            onClick={onCancel}
+            disabled={loading}
+          >取消</button>
+        )}
         <button
           className="px-5 py-1.5 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-60"
           onClick={handleSubmit}
@@ -46,13 +55,88 @@ function CommentInput({ postId, parentId, onSuccess }) {
   );
 }
 
+// 单个评论项组件（支持任意层级回复）
+function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
+  const [showReplyInput, setShowReplyInput] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const { user } = useAuth();
+
+  const handleReply = () => {
+    setShowReplyInput(true);
+  };
+
+  const handleReplySuccess = () => {
+    setShowReplyInput(false);
+    onReplySuccess && onReplySuccess();
+  };
+
+  const handleCancelReply = () => {
+    setShowReplyInput(false);
+  };
+
+  return (
+    <div 
+      className={`mb-2 p-2 rounded relative group ${isReply ? 'bg-gray-50 ml-4' : 'bg-white border-b'}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="flex items-center justify-between mb-1">
+        <div className="flex items-center gap-2">
+          <span className="font-bold text-purple-700">
+            {comment.userInfo?.username || '匿名'}
+          </span>
+          {isReply && comment.replyToUsername && (
+            <span className="text-sm text-gray-500">
+              回复 <span className="font-medium">{comment.replyToUsername}</span>
+            </span>
+          )}
+          <span className="text-xs text-gray-400">{comment.createdTime}</span>
+        </div>
+        
+        {/* 悬停显示回复按钮 */}
+        {user && isHovered && (
+          <button
+            className="flex items-center gap-1 px-2 py-1 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded transition-colors"
+            onClick={handleReply}
+          >
+            <Icons.reply className="w-3 h-3" />
+            回复
+          </button>
+        )}
+      </div>
+      
+      <div className="text-gray-800 mb-2 break-words whitespace-pre-wrap">
+        {comment.content}
+      </div>
+      
+      {!isReply && (
+        <div className="flex items-center gap-4 text-xs text-gray-500">
+          <span>👍 {comment.likeCount}</span>
+          <span>💬 {comment.replyCount} 回复</span>
+        </div>
+      )}
+
+      {/* 回复输入框 */}
+      {showReplyInput && (
+        <div className="mt-3">
+          <CommentInput 
+            postId={postId}
+            parentId={isReply ? comment.parentId : comment.id}
+            onSuccess={handleReplySuccess}
+            onCancel={handleCancelReply}
+            placeholder={`回复 ${comment.userInfo?.username || '匿名'}...`}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 // 子评论平铺列表
-function ReplyList({ parentId }) {
+function ReplyList({ parentId, postId }) {
   const [replies, setReplies] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [showInput, setShowInput] = useState(false);
-  const { user } = useAuth();
 
   const loadReplies = async (cursor) => {
     setLoading(true);
@@ -61,32 +145,34 @@ function ReplyList({ parentId }) {
     setNextCursor(res.data.next_cursor);
     setLoading(false);
   };
+  
   useEffect(() => { loadReplies(); }, [parentId]);
 
+  const handleReplySuccess = () => {
+    setReplies([]);
+    loadReplies();
+  };
+
   return (
-    <div className="ml-8 mt-2">
+    <div className="mt-2">
       {replies.map(r => (
-        <div key={r.id} className="mb-3 p-3 bg-gray-50 rounded">
-          <div className="text-sm text-gray-700 font-medium">
-            {r.userInfo?.username || '匿名'} 回复 {r.replyToUsername || ''}：
-          </div>
-          <div className="text-gray-800 mb-1">{r.content}</div>
-          <div className="text-xs text-gray-400 flex items-center gap-2">
-            {r.createdTime}
-          </div>
-        </div>
+        <CommentItem 
+          key={r.id} 
+          comment={r} 
+          isReply={true} 
+          postId={postId}
+          onReplySuccess={handleReplySuccess}
+        />
       ))}
       {nextCursor !== 0 && (
-        <button className="text-purple-600 text-sm mt-2" onClick={() => loadReplies(nextCursor)} disabled={loading}>
+        <button 
+          className="text-purple-600 text-sm mt-2 ml-6" 
+          onClick={() => loadReplies(nextCursor)} 
+          disabled={loading}
+        >
           {loading ? '加载中...' : '查看更多回复'}
         </button>
       )}
-      {user && (
-        <button className="text-xs text-purple-500 mt-2" onClick={() => setShowInput(v => !v)}>
-          {showInput ? '取消回复' : '我要回复'}
-        </button>
-      )}
-      {showInput && <CommentInput postId={null} parentId={parentId} onSuccess={() => { setReplies([]); loadReplies(); setShowInput(false); }} />}
     </div>
   );
 }
@@ -97,7 +183,6 @@ function ParentCommentList({ postId }) {
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(false);
   const [refreshFlag, setRefreshFlag] = useState(0);
-  // 新增：记录哪些父评论已展开回复
   const [openReplies, setOpenReplies] = useState({});
 
   const loadComments = async (cursor) => {
@@ -107,40 +192,52 @@ function ParentCommentList({ postId }) {
     setNextCursor(res.data.next_cursor);
     setLoading(false);
   };
-  useEffect(() => { setComments([]); setNextCursor(null); loadComments(); }, [postId, refreshFlag]);
+  
+  useEffect(() => { 
+    setComments([]); 
+    setNextCursor(null); 
+    loadComments(); 
+  }, [postId, refreshFlag]);
 
   const toggleReplies = (id) => {
     setOpenReplies(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleReplySuccess = () => {
+    setRefreshFlag(f => f + 1);
+  };
+
   return (
     <div>
-      {comments.length === 0 && !loading && <div className="text-gray-400 text-center my-8">暂无评论，快来抢沙发吧！</div>}
+      {comments.length === 0 && !loading && (
+        <div className="text-gray-400 text-center my-8">暂无评论，快来抢沙发吧！</div>
+      )}
       {comments.map(c => (
-        <div key={c.id} className="mb-6 border-b pb-4">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-bold text-purple-700">{c.userInfo?.username || '匿名'}</span>
-            <span className="text-xs text-gray-400">{c.createdTime}</span>
-          </div>
-          <div className="text-gray-800 mb-2">{c.content}</div>
-          <div className="flex items-center gap-4 text-xs text-gray-500">
-            <span>👍 {c.likeCount}</span>
-            <span>💬 {c.replyCount} 回复</span>
-          </div>
+        <div key={c.id} className="mb-6">
+          <CommentItem 
+            comment={c} 
+            postId={postId}
+            onReplySuccess={handleReplySuccess}
+          />
+          
           {c.replyCount > 0 && (
             <button
-              className="text-purple-600 text-xs mt-2"
+              className="text-purple-600 text-xs mt-2 ml-3"
               onClick={() => toggleReplies(c.id)}
             >
               {openReplies[c.id] ? '收起回复' : `查看${c.replyCount}条回复`}
             </button>
           )}
-          {openReplies[c.id] && <ReplyList parentId={c.id} />}
+          {openReplies[c.id] && <ReplyList parentId={c.id} postId={postId} />}
         </div>
       ))}
       {nextCursor !== 0 && (
         <div className="text-center mt-4">
-          <button className="px-4 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200" onClick={() => loadComments(nextCursor)} disabled={loading}>
+          <button 
+            className="px-4 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200" 
+            onClick={() => loadComments(nextCursor)} 
+            disabled={loading}
+          >
             {loading ? '加载中...' : '查看更多评论'}
           </button>
         </div>
@@ -153,11 +250,17 @@ function ParentCommentList({ postId }) {
 function CommentSection({ postId }) {
   const { isAuthenticated } = useAuth();
   const [refreshFlag, setRefreshFlag] = useState(0);
+  
   if (!isAuthenticated) {
-    return <div className="bg-white/80 rounded-lg p-8 mt-10 text-center text-gray-500 shadow">请 <span className="text-purple-600 font-bold cursor-pointer">登录</span> 后查看和发布评论</div>;
+    return (
+      <div className="bg-white/80 rounded-lg p-8 mt-10 text-center text-gray-500 shadow">
+        请 <span className="text-purple-600 font-bold cursor-pointer">登录</span> 后查看和发布评论
+      </div>
+    );
   }
+  
   return (
-    <div className="bg-white/80 rounded-lg p-8 mt-10 shadow">
+    <div className="bg-white/80 rounded-lg p-4 shadow">
       <h2 className="text-xl font-bold text-gray-900 mb-6">评论区</h2>
       <CommentInput postId={postId} onSuccess={() => setRefreshFlag(f => f + 1)} />
       <ParentCommentList postId={postId} key={refreshFlag} />
@@ -307,21 +410,21 @@ const PostDetail = () => {
           refresh
         />
         {/* 主体三栏flex+sticky悬浮布局 */}
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-8">
-          <div className="w-full flex justify-center gap-6">
-            {/* 左侧悬浮栏 3/13 */}
+        <div className="relative z-10">
+          <div className="w-full">
+            {/* 左侧悬浮栏 */}
             <div
-              className="hidden lg:block flex-shrink-0"
-              style={{ width: '22%', minWidth: 200, maxWidth: 320, position: 'sticky', top: 100, height: 'fit-content' }}
+              className="hidden lg:block"
+              style={{ position: 'fixed', left: 0, top: 'calc(4rem + 0.5rem)', width: '24.5%', height: 'fit-content' }}
             >
               <div className="h-full bg-white/80 rounded-lg shadow p-4 text-center text-gray-400">
                 左侧占位内容
               </div>
             </div>
-            {/* 中间文章内容栏 7/13 */}
-            <div className="flex-shrink-0" style={{ width: '56%', minWidth: 400, maxWidth: 900 }}>
+            {/* 中间文章内容栏 */}
+            <div style={{ width: '49%', margin: '0.5rem 25.5% 0' }}>
               <div className="bg-white/90 backdrop-blur-sm rounded-lg shadow-lg overflow-hidden">
-                <div className="p-8">
+                <div className="p-4">
                   {/* 返回按钮 */}
                   <button
                     onClick={handleBackToBlog}
@@ -533,12 +636,13 @@ const PostDetail = () => {
                 </div>
               </div>
             </div>
-            {/* 右侧悬浮评论区 3/13 */}
+            {/* 右侧悬浮评论区 */}
             <div
-              className="hidden lg:block flex-shrink-0"
-              style={{ width: '22%', minWidth: 240, maxWidth: 340, position: 'sticky', top: 100, height: 'fit-content' }}
+              className="hidden lg:block"
+              style={{ position: 'fixed', right: 0, top: 'calc(4rem + 0.5rem)', width: '24.5%', height: 'calc(100vh - calc(4rem + 0.5rem))' }}
             >
-              <div className="h-full overflow-y-auto">
+              <div className="h-full overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-hide" 
+                   style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                 <CommentSection postId={post.id} />
               </div>
             </div>
@@ -549,4 +653,4 @@ const PostDetail = () => {
   );
 };
 
-export default PostDetail; 
+export default PostDetail;

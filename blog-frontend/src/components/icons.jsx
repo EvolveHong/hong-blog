@@ -42,5 +42,12 @@ export const Icons = {
       <line x1="20" y1="8" x2="20" y2="14"/>
       <line x1="23" y1="11" x2="17" y2="11"/>
     </svg>
+  ),
+
+  reply: (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <polyline points="9,17 4,12 9,7"/>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+    </svg>
   )
-}; 
+};
