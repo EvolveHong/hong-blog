@@ -24,6 +24,13 @@ public class EmailServiceImpl implements EmailService {
     @Value("${spring.mail.username}")
     private String fromEmail;
     
+    /**
+     * 发送验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @param type 验证码类型
+     * @return 发送结果
+     */
     @Override
     public boolean sendVerificationCode(String email, String code, String type) {
         switch (type) {
@@ -37,6 +44,12 @@ public class EmailServiceImpl implements EmailService {
         }
     }
     
+    /**
+     * 发送注册验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @return 发送结果
+     */
     @Override
     public boolean sendRegisterCode(String email, String code) {
         String subject = "【HongBlog】注册验证码";
@@ -44,6 +57,12 @@ public class EmailServiceImpl implements EmailService {
         return sendHtmlMail(email, subject, content);
     }
     
+    /**
+     * 发送密码重置验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @return 发送结果
+     */
     @Override
     public boolean sendResetPasswordCode(String email, String code) {
         String subject = "【HongBlog】密码重置验证码";
@@ -51,6 +70,13 @@ public class EmailServiceImpl implements EmailService {
         return sendHtmlMail(email, subject, content);
     }
     
+    /**
+     * 发送文本邮件
+     * @param to 收件人
+     * @param subject 主题
+     * @param content 内容
+     * @return 发送结果
+     */
     @Override
     public boolean sendTextMail(String to, String subject, String content) {
         try {
@@ -69,6 +95,13 @@ public class EmailServiceImpl implements EmailService {
         }
     }
     
+    /**
+     * 发送HTML邮件
+     * @param to 收件人
+     * @param subject 主题
+     * @param content 内容
+     * @return 发送结果
+     */
     @Override
     public boolean sendHtmlMail(String to, String subject, String content) {
         try {

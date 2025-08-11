@@ -27,6 +27,9 @@ public class JwtUtil {
     
     /**
      * 生成JWT Token
+     * @param userId 用户ID
+     * @param role 角色
+     * @return JWT Token
      */
     public String generateToken(Long userId, String role) {
         Date now = new Date();
@@ -47,6 +50,8 @@ public class JwtUtil {
     
     /**
      * 从token中获取用户ID
+     * @param token JWT Token
+     * @return 用户ID
      */
     public Long getUserIdFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
@@ -55,6 +60,8 @@ public class JwtUtil {
     
     /**
      * 从token中获取角色
+     * @param token JWT Token
+     * @return 角色
      */
     public String getRoleFromToken(String token) {
         Claims claims = getClaimsFromToken(token);
@@ -63,6 +70,8 @@ public class JwtUtil {
     
     /**
      * 验证token是否有效
+     * @param token JWT Token
+     * @return 是否有效
      */
     public boolean validateToken(String token) {
         try {
@@ -84,6 +93,8 @@ public class JwtUtil {
     
     /**
      * 检查token是否过期
+     * @param token JWT Token
+     * @return 是否过期
      */
     public boolean isTokenExpired(String token) {
         try {
@@ -96,6 +107,8 @@ public class JwtUtil {
     
     /**
      * 从token中获取Claims
+     * @param token JWT Token
+     * @return Claims
      */
     private Claims getClaimsFromToken(String token) {
         try {
@@ -112,6 +125,7 @@ public class JwtUtil {
     
     /**
      * 获取签名密钥
+     * @return 签名密钥
      */
     private SecretKey getSigningKey() {
         byte[] keyBytes = jwtSecret.getBytes();

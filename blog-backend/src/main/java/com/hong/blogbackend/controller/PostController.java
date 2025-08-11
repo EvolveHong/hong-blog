@@ -60,6 +60,8 @@ public class PostController {
     /**
      * 获取文章详情
      * @param id 文章ID
+     * @param authentication 认证信息
+     * @param request 请求对象
      * @return 文章详情
      */
     @GetMapping("/{id}")

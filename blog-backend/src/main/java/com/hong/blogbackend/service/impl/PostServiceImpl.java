@@ -29,6 +29,15 @@ public class PostServiceImpl implements PostService {
     private final TagMapper tagMapper;
     private final ViewLogMapper viewLogMapper;
     
+    /**
+     * 查询文章列表
+     * @param current 当前页码
+     * @param size 每页大小
+     * @param categoryId 分类ID
+     * @param keyword 关键词
+     * @param sort 排序方式
+     * @return 文章列表
+     */
     @Override
     public PageResponse<PostListDTO> getPostList(Integer current, Integer size, Integer categoryId, String keyword, String sort) {
         log.info("查询文章列表：current={}, size={}, categoryId={}, keyword={}, sort={}", 
@@ -56,6 +65,11 @@ public class PostServiceImpl implements PostService {
         return PageResponse.of(posts, total, current, size);
     }
     
+    /**
+     * 根据ID查询文章详情
+     * @param id 文章ID
+     * @return 文章详情
+     */
     @Override
     public PostDetailDTO getPostById(Long id) {
         log.info("查询文章详情：id={}", id);
@@ -78,6 +92,15 @@ public class PostServiceImpl implements PostService {
         return post;
     }
 
+    /**
+     * 查询文章详情并记录浏览日志
+     * @param postId 文章ID
+     * @param userId 用户ID
+     * @param ip 访客IP
+     * @param ua 用户代理
+     * @param referer 来源页面
+     * @return 文章详情
+     */
     @Override
     @Transactional
     public PostDetailDTO getPostDetailAndLog(Long postId, Long userId, String ip, String ua, String referer) {

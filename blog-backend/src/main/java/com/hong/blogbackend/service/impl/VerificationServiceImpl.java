@@ -28,6 +28,11 @@ public class VerificationServiceImpl implements VerificationService {
     @Autowired
     private EmailService emailService;
     
+    /**
+     * 发送验证码
+     * @param request 发送验证码请求
+     * @return 发送验证码结果
+     */
     @Override
     public ApiResponse<String> sendCode(SendCodeRequest request) {
         try {
@@ -82,6 +87,13 @@ public class VerificationServiceImpl implements VerificationService {
         }
     }
     
+    /**
+     * 验证验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @param type 验证码类型
+     * @return 验证结果
+     */
     @Override
     public ApiResponse<Boolean> verifyCode(String email, String code, String type) {
         try {
@@ -109,6 +121,12 @@ public class VerificationServiceImpl implements VerificationService {
         }
     }
     
+    /**
+     * 检查是否可以发送验证码
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 是否可以发送验证码
+     */
     @Override
     public boolean canSendCode(String email, String type) {
         try {
@@ -119,6 +137,10 @@ public class VerificationServiceImpl implements VerificationService {
         }
     }
     
+    /**
+     * 清理过期验证码
+     * @return 清理结果
+     */
     @Override
     public int cleanExpiredCodes() {
         try {
@@ -134,6 +156,9 @@ public class VerificationServiceImpl implements VerificationService {
     
     /**
      * 验证邮箱和类型的有效性
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 是否有效
      */
     private boolean isValidEmailAndType(String email, String type) {
         if (email == null || email.trim().isEmpty()) {

@@ -31,6 +31,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 存储验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @param type 验证码类型
      */
     @Override
     public void saveCode(String email, String code, String type) {
@@ -41,6 +44,10 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 验证验证码
+     * @param email 邮箱
+     * @param code 验证码
+     * @param type 验证码类型
+     * @return 验证结果
      */
     @Override
     public boolean verifyCode(String email, String code, String type) {
@@ -62,6 +69,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 检查是否可以发送验证码（频率限制）
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 是否可以发送验证码
      */
     @Override
     public boolean canSendCode(String email, String type) {
@@ -72,6 +82,8 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 设置发送限制（防止频繁发送）
+     * @param email 邮箱
+     * @param type 验证码类型
      */
     @Override
     public void setResendLimit(String email, String type) {
@@ -87,6 +99,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 获取验证码剩余有效时间
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 剩余有效时间
      */
     @Override
     public long getCodeTTL(String email, String type) {
@@ -96,6 +111,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 获取重发限制剩余时间
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 剩余有效时间
      */
     @Override
     public long getResendTTL(String email, String type) {
@@ -105,6 +123,8 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 删除验证码
+     * @param email 邮箱
+     * @param type 验证码类型
      */
     @Override
     public void deleteCode(String email, String type) {
@@ -115,6 +135,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 构建验证码存储Key
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 验证码存储Key
      */
     private String buildCodeKey(String email, String type) {
         return CODE_PREFIX + type.toLowerCase() + ":" + email.toLowerCase();
@@ -122,6 +145,9 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 构建重发限制Key
+     * @param email 邮箱
+     * @param type 验证码类型
+     * @return 重发限制Key
      */
     private String buildResendKey(String email, String type) {
         return RESEND_PREFIX + type.toLowerCase() + ":" + email.toLowerCase();
@@ -129,6 +155,7 @@ public class RedisCodeServiceImpl implements RedisCodeService {
 
     /**
      * 清理所有过期的验证码（Redis TTL会自动清理）
+     * @return 清理结果
      */
     @Override
     public void cleanExpiredCodes() {

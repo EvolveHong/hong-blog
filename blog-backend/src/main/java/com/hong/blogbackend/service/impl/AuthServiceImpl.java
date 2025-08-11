@@ -33,6 +33,11 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private JwtUtil jwtUtil;
     
+    /**
+     * 注册用户
+     * @param request 注册请求
+     * @return 注册结果
+     */
     @Override
     @Transactional
     public ApiResponse<AuthResponse> register(RegisterRequest request) {
@@ -85,6 +90,11 @@ public class AuthServiceImpl implements AuthService {
         }
     }
     
+    /**
+     * 登录
+     * @param request 登录请求
+     * @return 登录结果
+     */
     @Override
     @Transactional
     public ApiResponse<AuthResponse> login(LoginRequest request) {
@@ -122,6 +132,11 @@ public class AuthServiceImpl implements AuthService {
         return ApiResponse.success(authResponse);
     }
     
+    /**
+     * 获取当前用户
+     * @param userId 用户ID
+     * @return 当前用户
+     */
     @Override
     public ApiResponse<UserInfoDTO> getCurrentUser(Long userId) {
         if (userId == null) {
@@ -137,6 +152,12 @@ public class AuthServiceImpl implements AuthService {
         return ApiResponse.success(userInfo);
     }
     
+    /**
+     * 更新用户信息
+     * @param userId 用户ID
+     * @param userInfo 用户信息
+     * @return 更新结果
+     */
     @Override
     @Transactional
     public ApiResponse<UserInfoDTO> updateUserInfo(Long userId, UserInfoDTO userInfo) {
@@ -172,6 +193,11 @@ public class AuthServiceImpl implements AuthService {
         }
     }
     
+    /**
+     * 检查用户名是否可用
+     * @param username 用户名
+     * @return 检查结果
+     */
     @Override
     public ApiResponse<Boolean> checkUsernameAvailable(String username) {
         if (!StringUtils.hasText(username)) {
@@ -186,6 +212,11 @@ public class AuthServiceImpl implements AuthService {
         return ApiResponse.success(available);
     }
     
+    /**
+     * 检查邮箱是否可用
+     * @param email 邮箱
+     * @return 检查结果
+     */
     @Override
     public ApiResponse<Boolean> checkEmailAvailable(String email) {
         if (!StringUtils.hasText(email)) {
@@ -201,6 +232,11 @@ public class AuthServiceImpl implements AuthService {
         return ApiResponse.success(available);
     }
     
+    /**
+     * 检查用户名和邮箱是否可用
+     * @param request 检查请求
+     * @return 检查结果
+     */
     @Override
     public ApiResponse<String> checkAvailability(CheckAvailabilityRequest request) {
         if (request == null) {
@@ -246,6 +282,8 @@ public class AuthServiceImpl implements AuthService {
     
     /**
      * 验证注册请求参数
+     * @param request 注册请求
+     * @return 验证结果
      */
     private ApiResponse<String> validateRegisterRequest(RegisterRequest request) {
         if (!StringUtils.hasText(request.getUsername())) {
@@ -285,6 +323,8 @@ public class AuthServiceImpl implements AuthService {
     
     /**
      * 转换为用户信息DTO
+     * @param user 用户实体
+     * @return 用户信息DTO
      */
     private UserInfoDTO convertToUserInfoDTO(FrontendUser user) {
         UserInfoDTO dto = new UserInfoDTO();

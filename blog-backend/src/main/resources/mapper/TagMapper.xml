@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.hong.blogbackend.mapper.TagMapper">
-    <!--
-        根据文章ID查询标签列表
-        @param postId 文章ID
-        @return 标签列表
-    -->
+    <!-- 结果映射 -->
+    <resultMap id="TagResult" type="com.hong.blogbackend.dto.TagDTO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="color" column="color"/>
+    </resultMap>
+    
+    <!-- 根据文章ID查询标签列表  -->
     <select id="selectTagsByPostId" resultType="com.hong.blogbackend.dto.TagDTO" parameterType="long">
         SELECT t.id, t.name, t.color
         FROM tag t
