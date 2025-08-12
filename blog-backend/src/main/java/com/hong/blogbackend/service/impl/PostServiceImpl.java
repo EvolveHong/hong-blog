@@ -14,6 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.HashMap;
+import java.util.Map;
 
 import java.util.List;
 
@@ -36,12 +38,13 @@ public class PostServiceImpl implements PostService {
      * @param categoryId 分类ID
      * @param keyword 关键词
      * @param sort 排序方式
+     * @param userId 当前用户ID（可为null）
      * @return 文章列表
      */
     @Override
-    public PageResponse<PostListDTO> getPostList(Integer current, Integer size, Integer categoryId, String keyword, String sort) {
-        log.info("查询文章列表：current={}, size={}, categoryId={}, keyword={}, sort={}", 
-                current, size, categoryId, keyword, sort);
+    public PageResponse<PostListDTO> getPostList(Integer current, Integer size, Integer categoryId, String keyword, String sort, Long userId) {
+        log.info("查询文章列表：current={}, size={}, categoryId={}, keyword={}, sort={}, userId={}", 
+                current, size, categoryId, keyword, sort, userId);
         
         // 参数校验和默认值设置
         current = current == null || current < 1 ? 1 : current;
@@ -52,7 +55,7 @@ public class PostServiceImpl implements PostService {
         Integer offset = (current - 1) * size;
         
         // 查询数据
-        List<PostListDTO> posts = postMapper.selectPostList(offset, size, categoryId, keyword, sort);
+        List<PostListDTO> posts = postMapper.selectPostList(offset, size, categoryId, keyword, sort, userId);
         Long total = postMapper.countPosts(categoryId, keyword);
         
         // 为每篇文章查询标签
@@ -71,15 +74,15 @@ public class PostServiceImpl implements PostService {
      * @return 文章详情
      */
     @Override
-    public PostDetailDTO getPostById(Long id) {
-        log.info("查询文章详情：id={}", id);
+    public PostDetailDTO getPostById(Long id, Long userId) {
+        log.info("查询文章详情：id={}, userId={}", id, userId);
         
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("文章ID不能为空");
         }
         
         // 查询文章详情
-        PostDetailDTO post = postMapper.selectPostById(id);
+        PostDetailDTO post = postMapper.selectPostById(id, userId);
         if (post == null) {
             throw new RuntimeException("文章不存在或已删除");
         }
@@ -105,7 +108,7 @@ public class PostServiceImpl implements PostService {
     @Transactional
     public PostDetailDTO getPostDetailAndLog(Long postId, Long userId, String ip, String ua, String referer) {
         // 1. 查详情
-        PostDetailDTO detail = postMapper.selectPostById(postId);
+        PostDetailDTO detail = postMapper.selectPostById(postId, userId);
         if (detail == null) throw new RuntimeException("文章不存在");
         // 2. 增加浏览量
         postMapper.incrementViewCount(postId);
@@ -119,4 +122,4 @@ public class PostServiceImpl implements PostService {
         viewLogMapper.insert(log);
         return detail;
     }
-} 
+}

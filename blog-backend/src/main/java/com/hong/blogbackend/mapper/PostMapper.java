@@ -19,6 +19,7 @@ public interface PostMapper {
      * @param categoryId 分类ID（可选）
      * @param keyword 关键词（可选）
      * @param sort 排序方式
+     * @param userId 当前用户ID（可为null）
      * @return 文章列表
      */
     List<PostListDTO> selectPostList(
@@ -26,7 +27,8 @@ public interface PostMapper {
         @Param("limit") Integer limit,
         @Param("categoryId") Integer categoryId,
         @Param("keyword") String keyword,
-        @Param("sort") String sort
+        @Param("sort") String sort,
+        @Param("userId") Long userId
     );
     
     /**
@@ -45,7 +47,7 @@ public interface PostMapper {
      * @param id 文章ID
      * @return 文章详情
      */
-    PostDetailDTO selectPostById(@Param("id") Long id);
+    PostDetailDTO selectPostById(@Param("id") Long id, @Param("userId") Long userId);
 
     /**
      * 增加文章浏览量
@@ -60,4 +62,18 @@ public interface PostMapper {
      * @return 影响行数
      */
     int incrementCommentCount(@Param("id") Long id);
-} 
+
+    /**
+     * 增加文章点赞数
+     * @param id 文章ID
+     * @return 影响行数
+     */
+    int incrementLikeCount(@Param("id") Long id);
+
+    /**
+     * 减少文章点赞数
+     * @param id 文章ID
+     * @return 影响行数
+     */
+    int decrementLikeCount(@Param("id") Long id);
+}

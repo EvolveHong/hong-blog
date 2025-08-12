@@ -31,4 +31,9 @@ public class PostDetailDTO extends PostListDTO {
      * 字数统计
      */
     private Integer wordCount;
-} 
+
+    /**
+     * 当前用户是否已点赞
+     */
+    private Boolean isLiked;
+}

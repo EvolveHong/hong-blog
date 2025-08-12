@@ -35,6 +35,7 @@ public class PostController {
      * @param categoryId 分类ID
      * @param keyword 关键词
      * @param sort 排序方式
+     * @param authentication 认证信息
      * @return 文章列表
      */
     @GetMapping
@@ -43,13 +44,19 @@ public class PostController {
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) Integer size,
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "top_and_time_desc") String sort) {
+            @RequestParam(defaultValue = "top_and_time_desc") String sort,
+            Authentication authentication) {
         
-        log.info("API: 获取文章列表 - current={}, size={}, categoryId={}, keyword={}, sort={}", 
-                current, size, categoryId, keyword, sort);
+        Long userId = null;
+        if (authentication != null && authentication.isAuthenticated()) {
+            userId = (Long) authentication.getPrincipal();
+        }
+        
+        log.info("API: 获取文章列表 - current={}, size={}, categoryId={}, keyword={}, sort={}, userId={}", 
+                current, size, categoryId, keyword, sort, userId);
         
         try {
-            PageResponse<PostListDTO> result = postService.getPostList(current, size, categoryId, keyword, sort);
+            PageResponse<PostListDTO> result = postService.getPostList(current, size, categoryId, keyword, sort, userId);
             return ApiResponse.success(result);
         } catch (Exception e) {
             log.error("获取文章列表失败", e);
@@ -82,7 +89,7 @@ public class PostController {
         if ("admin".equals(role)) {
             // 管理员只查详情
             try {
-                PostDetailDTO result = postService.getPostById(id);
+                PostDetailDTO result = postService.getPostById(id, userId);
                 return ApiResponse.success(result);
             } catch (IllegalArgumentException e) {
                 log.warn("参数错误：{}", e.getMessage());
@@ -113,4 +120,4 @@ public class PostController {
             return ApiResponse.error("获取文章详情失败：" + e.getMessage());
         }
     }
-} 
+}

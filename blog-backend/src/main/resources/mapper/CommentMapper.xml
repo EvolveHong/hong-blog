@@ -20,6 +20,7 @@
         <result property="replyCount" column="reply_count"/>
         <result property="parentId" column="parent_id"/>
         <result property="replyToUsername" column="replyToUsername"/>
+        <result property="isLiked" column="is_liked"/>
         <association property="userInfo" javaType="com.hong.blogbackend.dto.CommentUserInfoDTO">
             <result property="username" column="userInfo_username"/>
             <result property="avatarUrl" column="userInfo_avatarUrl"/>
@@ -27,7 +28,7 @@
     </resultMap>
 
     <!-- 父评论分页查询 -->
-    <select id="selectParentComments" resultMap="CommentListItemResultMap">
+    <select id="selectParentComments" parameterType="map" resultMap="CommentListItemResultMap">
         SELECT c.id, c.user_id, c.content, c.author_ip, c.like_count, c.created_time,
                (
                  WITH RECURSIVE reply_tree AS (
@@ -40,7 +41,13 @@
                  SELECT COUNT(*) FROM reply_tree
                ) AS reply_count,
                u.username AS userInfo_username, u.avatar_url AS userInfo_avatarUrl,
-               c.parent_id, NULL AS replyToUsername
+               c.parent_id, NULL AS replyToUsername,
+               <if test="userId != null">
+               (SELECT COUNT(*) FROM user_like ul WHERE ul.user_id = #{userId} AND ul.target_type = 2 AND ul.target_id = c.id) > 0 AS is_liked
+               </if>
+               <if test="userId == null">
+               false AS is_liked
+               </if>
         FROM comment c
         LEFT JOIN frontend_user u ON c.user_id = u.id
         WHERE c.post_id = #{postId} AND c.parent_id IS NULL AND c.status = 1
@@ -52,7 +59,7 @@
     </select>
 
     <!-- 平铺查询所有子孙评论（带回复对象信息） -->
-    <select id="selectReplyComments" resultMap="CommentListItemResultMap">
+    <select id="selectReplyComments" parameterType="map" resultMap="CommentListItemResultMap">
         WITH RECURSIVE reply_tree AS (
             SELECT * FROM comment WHERE parent_id = #{parentId} AND status = 1
             UNION ALL
@@ -63,7 +70,13 @@
         SELECT c.id, c.user_id, c.content, c.author_ip, c.like_count, c.created_time,
                NULL AS reply_count,
                u.username AS userInfo_username, u.avatar_url AS userInfo_avatarUrl,
-               c.parent_id, pu.username AS replyToUsername
+               c.parent_id, pu.username AS replyToUsername,
+               <if test="userId != null">
+               (SELECT COUNT(*) FROM user_like ul WHERE ul.user_id = #{userId} AND ul.target_type = 2 AND ul.target_id = c.id) > 0 AS is_liked
+               </if>
+               <if test="userId == null">
+               false AS is_liked
+               </if>
         FROM reply_tree c
         LEFT JOIN frontend_user u ON c.user_id = u.id
         LEFT JOIN comment pc ON c.parent_id = pc.id
@@ -81,4 +94,12 @@
     <select id="countReplies" resultType="int">
         SELECT COUNT(*) FROM comment WHERE parent_id = #{parentId} AND status = 1
     </select>
+
+    <update id="incrementLikeCount" parameterType="long">
+        UPDATE comment SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount" parameterType="long">
+        UPDATE comment SET like_count = GREATEST(0, like_count - 1) WHERE id = #{id}
+    </update>
 </mapper>

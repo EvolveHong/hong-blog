@@ -33,4 +33,4 @@ export const blogApi = {
     const response = await httpUtils.post('/api/comments', { postId, parentId, content });
     return response.data;
   },
-}; 
+};

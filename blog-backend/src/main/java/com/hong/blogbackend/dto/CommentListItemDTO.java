@@ -19,4 +19,9 @@ public class CommentListItemDTO {
     private CommentUserInfoDTO userInfo;     // 用户信息
     private Long parentId;         // 父评论ID
     private String replyToUsername; // 回复对象用户名
-} 
+
+    /**
+     * 当前用户是否已点赞
+     */
+    private Boolean isLiked;
+}

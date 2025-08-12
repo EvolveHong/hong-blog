@@ -10,26 +10,48 @@ import rehypeRaw from 'rehype-raw';
 import 'highlight.js/styles/github.css';
 import { useAuth } from '../contexts/AuthContext';
 import { Icons } from '../components/icons';
+import { toggleLike } from '../services/likeApi';
 
 // 评论输入框组件
 function CommentInput({ postId, parentId, onSuccess, onCancel, placeholder = '说点什么吧...' }) {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
   const handleSubmit = async () => {
-    if (!content.trim()) return;
+    if (!content.trim()) {
+      setError('请输入评论内容');
+      return;
+    }
+
     setLoading(true);
+    setError('');
+
     try {
-      await blogApi.addComment({ postId, parentId, content });
-      setContent('');
-      onSuccess && onSuccess();
+      const response = await blogApi.addComment({
+        postId,
+        parentId,
+        content: content.trim()
+      });
+
+      if (response.code === 200) {
+        setContent('');
+        onSuccess && onSuccess();
+      } else {
+        setError(response.message || '发表评论失败');
+      }
+    } catch (err) {
+      console.error('发表评论失败:', err);
+      setError('发表评论失败，请稍后重试');
     } finally {
       setLoading(false);
     }
   };
+
   return (
-    <div className="mb-6 bg-gray-50 p-4 rounded-lg border-2 border-purple-200">
+    <div className="mb-6 bg-gray-50 p-4 rounded-lg border-2 border-blue-200">
       <textarea
-        className="w-full border rounded-lg p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400"
+        className="w-full border rounded-lg p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
         rows={3}
         placeholder={placeholder}
         value={content}
@@ -37,6 +59,9 @@ function CommentInput({ postId, parentId, onSuccess, onCancel, placeholder = '�
         disabled={loading}
         autoFocus
       />
+      {error && (
+        <div className="text-red-500 text-sm mt-2">{error}</div>
+      )}
       <div className="flex justify-end gap-2 mt-2">
         {onCancel && (
           <button
@@ -46,10 +71,12 @@ function CommentInput({ postId, parentId, onSuccess, onCancel, placeholder = '�
           >取消</button>
         )}
         <button
-          className="px-5 py-1.5 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-60"
+          className="px-5 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60"
           onClick={handleSubmit}
           disabled={loading || !content.trim()}
-        >发表评论</button>
+        >
+          {loading ? '发表中...' : '发表评论'}
+        </button>
       </div>
     </div>
   );
@@ -59,7 +86,16 @@ function CommentInput({ postId, parentId, onSuccess, onCancel, placeholder = '�
 function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const { user } = useAuth();
+  const [likeCount, setLikeCount] = useState(comment.likeCount || 0);
+  const [isLikedState, setIsLikedState] = useState(comment.isLiked || false);
+  const { user, isAuthenticated } = useAuth();
+
+  const handleCommentLike = async () => {
+  if (!isAuthenticated) return;
+  const response = await toggleLike({ userId: user.id, targetType: 2, targetId: comment.id });
+  setIsLikedState(response.data.isLiked);
+  setLikeCount(response.data.likeCount);
+};
 
   const handleReply = () => {
     setShowReplyInput(true);
@@ -82,7 +118,7 @@ function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
     >
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-purple-700">
+          <span className="font-bold text-blue-700">
             {comment.userInfo?.username || '匿名'}
           </span>
           {isReply && comment.replyToUsername && (
@@ -96,7 +132,7 @@ function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
         {/* 悬停显示回复按钮 */}
         {user && isHovered && (
           <button
-            className="flex items-center gap-1 px-2 py-1 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors"
             onClick={handleReply}
           >
             <Icons.reply className="w-3 h-3" />
@@ -111,9 +147,19 @@ function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
       
       {!isReply && (
         <div className="flex items-center gap-4 text-xs text-gray-500">
-          <span>👍 {comment.likeCount}</span>
+          <button onClick={handleCommentLike} className={`flex items-center gap-1 ${isLikedState ? 'text-red-500' : 'text-gray-500'}`}>
+            <Icons.thumbsUp className={`w-4 h-4 ${isLikedState ? 'fill-current' : ''}`} />
+            {likeCount}
+          </button>
           <span>💬 {comment.replyCount} 回复</span>
         </div>
+      )}
+
+      {isReply && (
+        <button onClick={handleCommentLike} className={`flex items-center gap-1 text-xs ${isLikedState ? 'text-red-500' : 'text-gray-500'}`}>
+          <Icons.thumbsUp className={`w-3 h-3 ${isLikedState ? 'fill-current' : ''}`} />
+          {likeCount}
+        </button>
       )}
 
       {/* 回复输入框 */}
@@ -137,24 +183,59 @@ function ReplyList({ parentId, postId }) {
   const [replies, setReplies] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const limit = 5; // 设置默认加载数量
 
   const loadReplies = async (cursor) => {
     setLoading(true);
-    const res = await blogApi.getReplies({ parentId, cursor, limit: 5 });
-    setReplies(prev => [...prev, ...res.data.list]);
-    setNextCursor(res.data.next_cursor);
-    setLoading(false);
+    setError('');
+    
+    try {
+      const res = await blogApi.getReplies({ parentId, cursor, limit });
+      
+      if (res.code === 200) {
+        if (cursor) {
+          // 加载更多
+          setReplies(prev => [...prev, ...res.data.list]);
+        } else {
+          // 首次加载
+          setReplies(res.data.list);
+        }
+        setNextCursor(res.data.next_cursor);
+      } else {
+        setError(res.message || '加载回复失败');
+      }
+    } catch (err) {
+      console.error('加载回复失败:', err);
+      setError('加载回复失败，请稍后重试');
+    } finally {
+      setLoading(false);
+    }
   };
   
-  useEffect(() => { loadReplies(); }, [parentId]);
+  useEffect(() => { 
+    loadReplies(); 
+  }, [parentId]);
 
   const handleReplySuccess = () => {
+    // 重新加载回复列表
     setReplies([]);
+    setNextCursor(null);
     loadReplies();
+  };
+
+  const handleLoadMore = () => {
+    if (nextCursor && nextCursor !== 0) {
+      loadReplies(nextCursor);
+    }
   };
 
   return (
     <div className="mt-2">
+      {error && (
+        <div className="text-red-500 text-sm mb-2 text-center">{error}</div>
+      )}
+      
       {replies.map(r => (
         <CommentItem 
           key={r.id} 
@@ -164,14 +245,17 @@ function ReplyList({ parentId, postId }) {
           onReplySuccess={handleReplySuccess}
         />
       ))}
+      
       {nextCursor !== 0 && (
-        <button 
-          className="text-purple-600 text-sm mt-2 ml-6" 
-          onClick={() => loadReplies(nextCursor)} 
-          disabled={loading}
-        >
-          {loading ? '加载中...' : '查看更多回复'}
-        </button>
+        <div className="text-center mt-3">
+          <button 
+            className="text-purple-600 text-sm px-3 py-1 rounded hover:bg-purple-50 disabled:opacity-60" 
+            onClick={handleLoadMore} 
+            disabled={loading}
+          >
+            {loading ? '加载中...' : '查看更多回复'}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -182,20 +266,42 @@ function ParentCommentList({ postId }) {
   const [comments, setComments] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [refreshFlag, setRefreshFlag] = useState(0);
   const [openReplies, setOpenReplies] = useState({});
+  const limit = 10; // 设置默认加载数量
 
   const loadComments = async (cursor) => {
     setLoading(true);
-    const res = await blogApi.getParentComments({ postId, cursor, limit: 10 });
-    setComments(prev => [...prev, ...res.data.list]);
-    setNextCursor(res.data.next_cursor);
-    setLoading(false);
+    setError('');
+    
+    try {
+      const res = await blogApi.getParentComments({ postId, cursor, limit });
+      
+      if (res.code === 200) {
+        if (cursor) {
+          // 加载更多
+          setComments(prev => [...prev, ...res.data.list]);
+        } else {
+          // 首次加载
+          setComments(res.data.list);
+        }
+        setNextCursor(res.data.next_cursor);
+      } else {
+        setError(res.message || '加载评论失败');
+      }
+    } catch (err) {
+      console.error('加载评论失败:', err);
+      setError('加载评论失败，请稍后重试');
+    } finally {
+      setLoading(false);
+    }
   };
   
   useEffect(() => { 
     setComments([]); 
     setNextCursor(null); 
+    setError('');
     loadComments(); 
   }, [postId, refreshFlag]);
 
@@ -207,11 +313,22 @@ function ParentCommentList({ postId }) {
     setRefreshFlag(f => f + 1);
   };
 
+  const handleLoadMore = () => {
+    if (nextCursor && nextCursor !== 0) {
+      loadComments(nextCursor);
+    }
+  };
+
   return (
     <div>
+      {error && (
+        <div className="text-red-500 text-sm mb-4 text-center">{error}</div>
+      )}
+      
       {comments.length === 0 && !loading && (
         <div className="text-gray-400 text-center my-8">暂无评论，快来抢沙发吧！</div>
       )}
+      
       {comments.map(c => (
         <div key={c.id} className="mb-6">
           <CommentItem 
@@ -231,11 +348,12 @@ function ParentCommentList({ postId }) {
           {openReplies[c.id] && <ReplyList parentId={c.id} postId={postId} />}
         </div>
       ))}
+      
       {nextCursor !== 0 && (
-        <div className="text-center mt-4">
+        <div className="text-center mt-6">
           <button 
-            className="px-4 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200" 
-            onClick={() => loadComments(nextCursor)} 
+            className="px-6 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 disabled:opacity-60 transition-colors" 
+            onClick={handleLoadMore} 
             disabled={loading}
           >
             {loading ? '加载中...' : '查看更多评论'}
@@ -275,23 +393,28 @@ const PostDetail = () => {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [postLikeCount, setPostLikeCount] = useState(0);
+  const [isPostLiked, setIsPostLiked] = useState(false);
+  const { user, isAuthenticated, openLoginModal } = useAuth();
 
   // 获取文章详情
-  const fetchPost = async (postId) => {
+  const fetchPostDetail = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await blogApi.getPostDetail(postId);
+      const response = await blogApi.getPostDetail(id);
       
       if (response.code === 200) {
         setPost(response.data);
+        setPostLikeCount(response.data.likeCount || 0);
+        setIsPostLiked(response.data.isLiked || false);
         // 更新页面标题
         document.title = `${response.data.title} - 技术博客`;
       } else {
-        setError('文章不存在或已删除');
+        setError(response.message || '获取文章详情失败');
       }
-    } catch (error) {
-      console.error('获取文章详情失败:', error);
+    } catch (err) {
+      console.error('获取文章详情失败:', err);
       setError('获取文章详情失败，请稍后重试');
     } finally {
       setLoading(false);
@@ -299,12 +422,12 @@ const PostDetail = () => {
   };
 
   // 初始化加载
-  useEffect(() => {
+  useEffect(() => { 
     // 页面进入时滚动到顶部
     window.scrollTo(0, 0);
     
     if (id) {
-      fetchPost(id);
+      fetchPostDetail();
     } else {
       setError('文章ID无效');
       setLoading(false);
@@ -315,6 +438,23 @@ const PostDetail = () => {
       document.title = '技术博客';
     };
   }, [id]);
+
+  
+
+  const handlePostLike = async () => {
+    if (!isAuthenticated) {
+      openLoginModal();
+      return;
+    }
+    
+    try {
+      const response = await toggleLike({ userId: user.id, targetType: 1, targetId: id });
+      setIsPostLiked(response.data.isLiked);
+      setPostLikeCount(response.data.likeCount);
+    } catch (error) {
+      console.error('点赞失败:', error);
+    }
+  };
 
   // 返回博客列表
   const handleBackToBlog = () => {
@@ -378,7 +518,7 @@ const PostDetail = () => {
               <p className="text-gray-500 mb-4">{error}</p>
               <div className="space-x-4">
                 <button 
-                  onClick={() => fetchPost(id)}
+                  onClick={() => fetchPostDetail()}
                   className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
                 >
                   重试
@@ -400,13 +540,13 @@ const PostDetail = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
         {/* 粒子背景效果 */}
         <Particles
           className="absolute inset-0"
           quantity={300}
           ease={80}
-          color="#a855f7"
+          color="#3b82f6"
           refresh
         />
         {/* 主体三栏flex+sticky悬浮布局 */}
@@ -428,7 +568,7 @@ const PostDetail = () => {
                   {/* 返回按钮 */}
                   <button
                     onClick={handleBackToBlog}
-                    className="mb-6 text-purple-600 hover:text-purple-700 font-medium transition-colors duration-200 flex items-center gap-2"
+                    className="mb-6 text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200 flex items-center gap-2"
                   >
                     ← 返回文章列表
                   </button>
@@ -454,7 +594,10 @@ const PostDetail = () => {
                       <span>·</span>
                       <span>👁️ {post.viewCount || 0} 阅读</span>
                       <span>·</span>
-                      <span>❤️ {post.likeCount || 0} 点赞</span>
+                      <button onClick={handlePostLike} className={`flex items-center gap-1 ${isPostLiked ? 'text-red-500' : 'text-gray-500'}`}>
+                        <Icons.heart className={`w-4 h-4 ${isPostLiked ? 'fill-current' : ''}`} />
+                        {postLikeCount} 点赞
+                      </button>
                       <span>·</span>
                       <span>💬 {post.commentCount || 0} 评论</span>
                       <span>·</span>

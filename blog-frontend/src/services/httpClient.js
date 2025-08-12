@@ -12,11 +12,24 @@ const httpClient = axios.create({
 // 请求拦截器 - 自动添加Token
 httpClient.interceptors.request.use(
   (config) => {
-    // 从localStorage获取token
     const token = localStorage.getItem('auth_token');
-    
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      // 检查token是否有效
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const currentTime = Date.now() / 1000;
+        if (payload.exp > currentTime) {
+          config.headers.Authorization = `Bearer ${token}`;
+        } else {
+          console.warn('Token已过期，清除本地认证信息');
+          localStorage.removeItem('auth_token');
+          localStorage.removeItem('user_info');
+        }
+      } catch (error) {
+        console.error('Token验证失败:', error);
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('user_info');
+      }
     }
     
     // 打印请求信息（开发环境）
@@ -60,35 +73,31 @@ httpClient.interceptors.response.use(
     // 处理不同的错误状态
     if (error.response) {
       const { status, data } = error.response;
-      
       switch (status) {
         case 401:
-          // Token过期或无效
-          console.warn('认证失败，清除本地认证信息');
-          localStorage.removeItem('auth_token');
-          localStorage.removeItem('user_info');
-          
-          // 如果不在登录页面，跳转到登录页面
-          if (!window.location.pathname.includes('/login')) {
-            window.location.href = '/';
+          // 只在非公共端点或有token时处理
+          const token = localStorage.getItem('auth_token');
+          if (token) {
+            console.warn('认证失败，清除本地认证信息');
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user_info');
+            if (!window.location.pathname.includes('/login')) {
+              window.location.href = '/';
+            }
           }
           break;
-          
         case 403:
           // 权限不足
           console.warn('权限不足');
           break;
-          
         case 404:
           // 资源不存在
           console.warn('请求的资源不存在');
           break;
-          
         case 500:
           // 服务器错误
           console.error('服务器内部错误');
           break;
-          
         default:
           console.error(`HTTP错误 ${status}:`, data?.message || error.message);
       }
@@ -188,4 +197,4 @@ export const httpUtils = {
   },
 };
 
-export default httpClient; 
+export default httpClient;

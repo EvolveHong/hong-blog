@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hong.blogbackend.mapper.LikeMapper">
+
+    <insert id="insertLike" parameterType="com.hong.blogbackend.entity.UserLike">
+        INSERT INTO user_like (user_id, target_type, target_id, created_time) VALUES (#{userId}, #{targetType}, #{targetId}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM user_like WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
+    </delete>
+
+    <select id="checkIfLiked" resultType="int">
+        SELECT COUNT(*) FROM user_like WHERE user_id = #{userId} AND target_type = #{targetType} AND target_id = #{targetId}
+    </select>
+
+    <select id="countLikes" resultType="int">
+        SELECT COUNT(*) FROM user_like WHERE target_type = #{targetType} AND target_id = #{targetId}
+    </select>
+
+</mapper>

@@ -51,9 +51,9 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getParentComments(Long postId, Long cursor, Integer limit) {
+    public ApiResponse<Map<String, Object>> getParentComments(Long postId, Long cursor, Integer limit, Long userId) {
         if (limit == null || limit <= 0) limit = 10;
-        List<CommentListItemDTO> list = commentMapper.selectParentComments(postId, cursor, limit);
+        List<CommentListItemDTO> list = commentMapper.selectParentComments(postId, cursor, limit, userId);
         Long nextCursor = (list.size() == limit) ? list.get(list.size() - 1).getId() : 0L;
         Map<String, Object> data = new java.util.HashMap<>();
         data.put("list", list);
@@ -62,9 +62,9 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public ApiResponse<Map<String, Object>> getReplyComments(Long parentId, Long cursor, Integer limit) {
+    public ApiResponse<Map<String, Object>> getReplyComments(Long parentId, Long cursor, Integer limit, Long userId) {
         if (limit == null || limit <= 0) limit = 5;
-        List<CommentListItemDTO> list = commentMapper.selectReplyComments(parentId, cursor, limit);
+        List<CommentListItemDTO> list = commentMapper.selectReplyComments(parentId, cursor, limit, userId);
         Long nextCursor = (list.size() == limit) ? list.get(list.size() - 1).getId() : 0L;
         Map<String, Object> data = new java.util.HashMap<>();
         data.put("list", list);

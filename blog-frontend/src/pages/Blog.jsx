@@ -3,12 +3,16 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { Particles } from '@/components/magicui/particles';
 import { blogApi } from '../services/blogApi';
+import { toggleLike } from '../services/likeApi';
+import { useAuth } from '../contexts/AuthContext';
+import { Icons } from '../components/icons';
 import Pagination from '../components/Pagination';
 
 const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation(); // 获取navigation state
+  const { user, isAuthenticated, openLoginModal } = useAuth();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -89,6 +93,41 @@ const Blog = () => {
     });
   };
 
+  // 处理文章点赞
+  const handlePostLike = async (e, post) => {
+    e.stopPropagation(); // 阻止事件冒泡，避免触发文章点击
+    
+    if (!isAuthenticated) {
+      openLoginModal();
+      return;
+    }
+
+    try {
+      const response = await toggleLike({
+        userId: user.id,
+        targetType: 1, // 1表示文章
+        targetId: post.id
+      });
+
+      if (response.code === 200) {
+        // 更新本地状态
+        setPosts(prevPosts => 
+          prevPosts.map(p => 
+            p.id === post.id 
+              ? { 
+                  ...p, 
+                  isLiked: response.data.isLiked,
+                  likeCount: response.data.likeCount 
+                }
+              : p
+          )
+        );
+      }
+    } catch (error) {
+      console.error('点赞失败:', error);
+    }
+  };
+
   // 处理页码变更 - 更新URL参数
   const handlePageChange = (page) => {
     if (page === pagination.current) return;
@@ -112,12 +151,12 @@ const Blog = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
           <Particles
             className="absolute inset-0"
             quantity={300}
             ease={80}
-            color="#a855f7"
+            color="#3b82f6"
             refresh
           />
           <div className="relative z-10 flex items-center justify-center min-h-screen">
@@ -136,12 +175,12 @@ const Blog = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
           <Particles
             className="absolute inset-0"
             quantity={300}
             ease={80}
-            color="#a855f7"
+            color="#3b82f6"
             refresh
           />
           <div className="relative z-10 flex items-center justify-center min-h-screen">
@@ -168,13 +207,13 @@ const Blog = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
         {/* 粒子背景效果 */}
         <Particles
           className="absolute inset-0"
           quantity={300}
           ease={80}
-          color="#a855f7"
+          color="#3b82f6"
           refresh
         />
         
@@ -240,7 +279,7 @@ const Blog = () => {
                           )}
                         </div>
                         
-                        <h2 className="text-xl font-bold text-gray-900 mb-3 hover:text-purple-600 transition-colors duration-200">
+                        <h2 className="text-xl font-bold text-gray-900 mb-3 hover:text-blue-600 transition-colors duration-200">
                           {post.title}
                         </h2>
                         
@@ -271,14 +310,22 @@ const Blog = () => {
                         <div className="flex items-center justify-between">
                           <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
                             <span>👁️ {post.viewCount || 0}</span>
-                            <span>❤️ {post.likeCount || 0}</span>
+                            <button 
+                              onClick={(e) => handlePostLike(e, post)}
+                              className={`flex items-center gap-1 hover:scale-110 transition-transform duration-200 ${
+                                post.isLiked ? 'text-red-500' : 'text-gray-500 hover:text-red-400'
+                              }`}
+                            >
+                              <Icons.heart className={`w-4 h-4 ${post.isLiked ? 'fill-current' : ''}`} />
+                              {post.likeCount || 0}
+                            </button>
                             <span>💬 {post.commentCount || 0}</span>
                             <span>🔗 {post.shareCount || 0}</span>
                             {post.updateTime !== post.publishTime && (
                               <span className="text-xs text-orange-500">✏️ 文章于 {post.updateTime} 更新</span>
                             )}
                           </div>
-                          <span className="text-purple-600 hover:text-purple-700 font-medium transition-colors duration-200">
+                          <span className="text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200">
                             阅读全文 →
                           </span>
                         </div>

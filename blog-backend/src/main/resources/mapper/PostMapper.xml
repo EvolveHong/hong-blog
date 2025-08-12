@@ -21,6 +21,7 @@
         <result column="share_count" property="shareCount"/>
         <result column="is_top" property="isTop" typeHandler="org.apache.ibatis.type.BooleanTypeHandler"/>
         <result column="is_featured" property="isFeatured" typeHandler="org.apache.ibatis.type.BooleanTypeHandler"/>
+        <result column="is_liked" property="isLiked" typeHandler="org.apache.ibatis.type.BooleanTypeHandler"/>
         <result column="status_name" property="status"/>
     </resultMap>
     
@@ -30,6 +31,7 @@
         <result column="content_html" property="contentHtml"/>
         <result column="reading_time" property="readingTime"/>
         <result column="word_count" property="wordCount"/>
+        <result column="is_liked" property="isLiked"/>
     </resultMap>
 
     <!-- 查询文章列表 -->
@@ -52,6 +54,12 @@
             p.share_count,
             p.is_top,
             p.is_featured,
+            <if test="userId != null">
+            (SELECT COUNT(*) FROM user_like ul WHERE ul.user_id = #{userId} AND ul.target_type = 1 AND ul.target_id = p.id) > 0 AS is_liked
+            </if>
+            <if test="userId == null">
+            false AS is_liked
+            </if>,
             CASE p.status
                 WHEN 0 THEN 'draft'
                 WHEN 1 THEN 'published'
@@ -147,7 +155,8 @@
                 ELSE 'unknown'
             END as status_name,
             p.reading_time,
-            p.word_count
+            p.word_count,
+            (SELECT COUNT(*) FROM user_like ul WHERE ul.user_id = #{userId} AND ul.target_type = 1 AND ul.target_id = p.id) > 0 AS is_liked
         FROM post p
         LEFT JOIN category c ON p.category_id = c.id
         LEFT JOIN admin_user au ON p.author_id = au.id
@@ -164,4 +173,12 @@
         UPDATE post SET comment_count = comment_count + 1 WHERE id = #{id}
     </update>
 
-</mapper> 
+    <update id="incrementLikeCount" parameterType="long">
+        UPDATE post SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount" parameterType="long">
+        UPDATE post SET like_count = GREATEST(0, like_count - 1) WHERE id = #{id}
+    </update>
+
+</mapper>

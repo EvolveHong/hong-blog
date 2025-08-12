@@ -50,13 +50,22 @@ public class CommentController {
      * @param postId 文章ID
      * @param cursor 游标
      * @param limit 数量
+     * @param authentication 认证信息
      * @return 父评论分页结果
      */
     @GetMapping("/parents")
-    public ApiResponse<java.util.Map<String, Object>> getParentComments(@RequestParam Long postId,
-                                                                       @RequestParam(required = false) Long cursor,
-                                                                       @RequestParam(required = false) Integer limit) {
-        return commentService.getParentComments(postId, cursor, limit);
+    public ApiResponse<java.util.Map<String, Object>> getParentComments(
+            @RequestParam Long postId,
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(required = false) Integer limit,
+            Authentication authentication) {
+        
+        Long userId = null;
+        if (authentication != null && authentication.isAuthenticated()) {
+            userId = (Long) authentication.getPrincipal();
+        }
+        
+        return commentService.getParentComments(postId, cursor, limit, userId);
     }
 
     /**
@@ -64,12 +73,21 @@ public class CommentController {
      * @param parentId 父评论ID
      * @param cursor 游标
      * @param limit 数量
+     * @param authentication 认证信息
      * @return 子评论分页结果
      */
     @GetMapping("/replies")
-    public ApiResponse<java.util.Map<String, Object>> getReplyComments(@RequestParam Long parentId,
-                                                                      @RequestParam(required = false) Long cursor,
-                                                                      @RequestParam(required = false) Integer limit) {
-        return commentService.getReplyComments(parentId, cursor, limit);
+    public ApiResponse<java.util.Map<String, Object>> getReplyComments(
+            @RequestParam Long parentId,
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(required = false) Integer limit,
+            Authentication authentication) {
+        
+        Long userId = null;
+        if (authentication != null && authentication.isAuthenticated()) {
+            userId = (Long) authentication.getPrincipal();
+        }
+        
+        return commentService.getReplyComments(parentId, cursor, limit, userId);
     }
 }

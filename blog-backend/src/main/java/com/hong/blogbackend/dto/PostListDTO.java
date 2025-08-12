@@ -96,6 +96,11 @@ public class PostListDTO {
     private Boolean isFeatured;
     
     /**
+     * 当前用户是否点赞过该文章
+     */
+    private Boolean isLiked;
+    
+    /**
      * 状态
      */
     private String status;

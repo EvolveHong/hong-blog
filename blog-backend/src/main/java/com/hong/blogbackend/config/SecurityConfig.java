@@ -58,6 +58,9 @@ public class SecurityConfig {
                 
                 // 公开接口：错误页面
                 .requestMatchers("/error").permitAll()
+
+                // 公开接口：点赞相关API
+                .requestMatchers("/api/likes/count").permitAll()
                 
                 // 需要认证的接口：用户相关API
                 .requestMatchers("/api/user/**").authenticated()
