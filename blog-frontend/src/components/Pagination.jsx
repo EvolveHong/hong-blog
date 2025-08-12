@@ -82,7 +82,7 @@ const Pagination = ({
         <button
           onClick={() => handlePageClick(1)}
           disabled={current === 1 || loading}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-50 hover:border-purple-300 transition-colors duration-200 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 hover:border-blue-300 transition-colors duration-200 bg-white"
         >
           首页
         </button>
@@ -91,7 +91,7 @@ const Pagination = ({
         <button
           onClick={() => handlePageClick(current - 1)}
           disabled={current === 1 || loading}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-50 hover:border-purple-300 transition-colors duration-200 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 hover:border-blue-300 transition-colors duration-200 bg-white"
         >
           上一页
         </button>
@@ -110,8 +110,8 @@ const Pagination = ({
                 disabled={loading}
                 className={`px-3 py-2 text-sm rounded-lg transition-all duration-200 min-w-[40px] ${
                   page === current
-                    ? 'bg-purple-600 text-white shadow-md transform scale-105'
-                    : 'border border-gray-300 bg-white hover:bg-purple-50 hover:border-purple-300 disabled:opacity-50'
+                                      ? 'bg-blue-600 text-white shadow-md transform scale-105'
+                  : 'border border-gray-300 bg-white hover:bg-blue-50 hover:border-blue-300 disabled:opacity-50'
                 }`}
               >
                 {page}
@@ -124,7 +124,7 @@ const Pagination = ({
         <button
           onClick={() => handlePageClick(current + 1)}
           disabled={current === totalPages || loading}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-50 hover:border-purple-300 transition-colors duration-200 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 hover:border-blue-300 transition-colors duration-200 bg-white"
         >
           下一页
         </button>
@@ -133,7 +133,7 @@ const Pagination = ({
         <button
           onClick={() => handlePageClick(totalPages)}
           disabled={current === totalPages || loading}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-purple-50 hover:border-purple-300 transition-colors duration-200 bg-white"
+          className="px-3 py-2 text-sm border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 hover:border-blue-300 transition-colors duration-200 bg-white"
         >
           末页
         </button>
@@ -144,9 +144,9 @@ const Pagination = ({
         {/* 分页信息 */}
         {showTotal && (
           <div className="text-center sm:text-left">
-            第 <span className="font-medium text-purple-600">{current}</span> 页，
-            共 <span className="font-medium text-purple-600">{totalPages}</span> 页，
-            总计 <span className="font-medium text-purple-600">{total}</span> 条记录
+            第 <span className="font-medium text-blue-600">{current}</span> 页，
+            共 <span className="font-medium text-blue-600">{totalPages}</span> 页，
+            总计 <span className="font-medium text-blue-600">{total}</span> 条记录
           </div>
         )}
         
@@ -162,13 +162,13 @@ const Pagination = ({
               onChange={(e) => setQuickJumpValue(e.target.value)}
               onKeyPress={handleQuickJumpKeyPress}
               placeholder={current.toString()}
-              className="w-16 px-2 py-1 border border-gray-300 rounded text-center focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+              className="w-16 px-2 py-1 border border-gray-300 rounded text-center focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
             <span>页</span>
             <button
               onClick={handleQuickJump}
               disabled={!quickJumpValue || loading}
-              className="px-3 py-1 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 text-sm"
+              className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 text-sm"
             >
               跳转
             </button>
@@ -179,7 +179,7 @@ const Pagination = ({
       {/* 加载状态指示 */}
       {loading && (
         <div className="flex items-center space-x-2 text-sm text-gray-500">
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-purple-600"></div>
+          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
           <span>正在加载...</span>
         </div>
       )}

@@ -153,7 +153,7 @@ const Blog = () => {
         <Navbar />
         <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
           <Particles
-            className="absolute inset-0"
+            className="fixed inset-0 pointer-events-none"
             quantity={300}
             ease={80}
             color="#3b82f6"
@@ -161,7 +161,7 @@ const Blog = () => {
           />
           <div className="relative z-10 flex items-center justify-center min-h-screen">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto mb-4"></div>
               <p className="text-gray-600">正在加载博客内容...</p>
             </div>
           </div>
@@ -177,7 +177,7 @@ const Blog = () => {
         <Navbar />
         <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
           <Particles
-            className="absolute inset-0"
+            className="fixed inset-0 pointer-events-none"
             quantity={300}
             ease={80}
             color="#3b82f6"
@@ -193,7 +193,7 @@ const Blog = () => {
                   setError(null);
                   fetchPosts(currentPage);
                 }}
-                className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
+                                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
               >
                 重试
               </button>
@@ -210,7 +210,7 @@ const Blog = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
         {/* 粒子背景效果 */}
         <Particles
-          className="absolute inset-0"
+          className="fixed inset-0 pointer-events-none"
           quantity={300}
           ease={80}
           color="#3b82f6"
@@ -234,7 +234,7 @@ const Blog = () => {
               {loading && posts.length > 0 && (
                 <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-20 rounded-lg">
                   <div className="flex items-center space-x-3 bg-white px-6 py-3 rounded-lg shadow-lg">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
                     <span className="text-gray-700 font-medium">正在加载新页面...</span>
                   </div>
                 </div>

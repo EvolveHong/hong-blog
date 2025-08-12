@@ -90,7 +90,7 @@ const Navbar = () => {
               {/* Logo */}
               <Link 
                 to="/" 
-                className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent hover:scale-105 transition-transform duration-200 flex-shrink-0"
+                className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent hover:scale-105 transition-transform duration-200 flex-shrink-0"
               >
                 HongBlog
               </Link>
@@ -102,19 +102,19 @@ const Navbar = () => {
                     <Link
                       key={item.name}
                       to={item.href}
-                      className="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition-colors duration-200 relative group"
+                      className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200 relative group"
                     >
                       {item.name}
-                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300 group-hover:w-full"></span>
                     </Link>
                   ) : (
                     <a
                       key={item.name}
                       href={item.href}
-                      className="text-gray-700 hover:text-purple-600 px-3 py-2 text-sm font-medium transition-colors duration-200 relative group"
+                      className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors duration-200 relative group"
                     >
                       {item.name}
-                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                      <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-300 group-hover:w-full"></span>
                     </a>
                   )
                 )}
@@ -133,7 +133,7 @@ const Navbar = () => {
                         <div className="user-menu-container relative">
                           <button
                             onClick={toggleUserMenu}
-                            className="p-2 text-gray-600 hover:text-purple-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110 flex items-center space-x-2"
+                            className="p-2 text-gray-600 hover:text-blue-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110 flex items-center space-x-2"
                             title={`${user.username}`}
                           >
                             {user.avatarUrl ? (
@@ -143,7 +143,7 @@ const Navbar = () => {
                                 className="w-6 h-6 rounded-full"
                               />
                             ) : (
-                              <div className="w-6 h-6 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 flex items-center justify-center text-white text-xs font-bold">
+                              <div className="w-6 h-6 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold">
                                 {user.username.charAt(0).toUpperCase()}
                               </div>
                             )}
@@ -172,7 +172,7 @@ const Navbar = () => {
                         <DockIcon>
                           <button
                             onClick={handleLogin}
-                            className="p-2 text-gray-600 hover:text-purple-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110"
+                            className="p-2 text-gray-600 hover:text-blue-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110"
                             title="登录"
                           >
                             <Icons.user className="w-5 h-5" />
@@ -216,7 +216,7 @@ const Navbar = () => {
                     <DockIcon>
                       <button
                         onClick={() => setIsDarkMode(!isDarkMode)}
-                        className="p-2 text-gray-600 hover:text-purple-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110"
+                        className="p-2 text-gray-600 hover:text-blue-600 transition-all duration-300 rounded-full hover:bg-white/20 hover:shadow-lg hover:scale-110"
                         title="主题切换"
                       >
                         {isDarkMode ? (
@@ -235,7 +235,7 @@ const Navbar = () => {
             <div className="md:hidden">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 text-gray-600 hover:text-purple-600 transition-colors duration-200"
+                className="p-2 text-gray-600 hover:text-blue-600 transition-colors duration-200"
               >
                 <span className="text-xl">{isMobileMenuOpen ? '✕' : '☰'}</span>
               </button>
@@ -252,7 +252,7 @@ const Navbar = () => {
                       key={item.name}
                       to={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-gray-700 hover:text-purple-600 block px-3 py-3 text-base font-medium transition-all duration-200 rounded-xl hover:bg-white/20"
+                      className="text-gray-700 hover:text-blue-600 block px-3 py-3 text-base font-medium transition-all duration-200 rounded-xl hover:bg-white/20"
                     >
                       {item.name}
                     </Link>
@@ -261,7 +261,7 @@ const Navbar = () => {
                       key={item.name}
                       href={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-gray-700 hover:text-purple-600 block px-3 py-3 text-base font-medium transition-all duration-200 rounded-xl hover:bg-white/20"
+                      className="text-gray-700 hover:text-blue-600 block px-3 py-3 text-base font-medium transition-all duration-200 rounded-xl hover:bg-white/20"
                     >
                       {item.name}
                     </a>
@@ -286,7 +286,7 @@ const Navbar = () => {
                   <div className="border-t border-white/20 mt-4 pt-4 space-y-2">
                     <button
                       onClick={handleLogin}
-                      className="w-full text-left px-3 py-3 text-base font-medium text-purple-600 hover:bg-white/20 rounded-xl transition-all duration-200"
+                      className="w-full text-left px-3 py-3 text-base font-medium text-blue-600 hover:bg-white/20 rounded-xl transition-all duration-200"
                     >
                       登录
                     </button>
@@ -321,7 +321,7 @@ const Navbar = () => {
                   
                   <button
                     onClick={() => setIsDarkMode(!isDarkMode)}
-                    className="p-3 text-gray-600 hover:text-purple-600 transition-all duration-300 rounded-xl hover:bg-white/30 hover:scale-110"
+                    className="p-3 text-gray-600 hover:text-blue-600 transition-all duration-300 rounded-xl hover:bg-white/30 hover:scale-110"
                     title="主题切换"
                   >
                     {isDarkMode ? (

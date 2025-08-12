@@ -249,7 +249,7 @@ function ReplyList({ parentId, postId }) {
       {nextCursor !== 0 && (
         <div className="text-center mt-3">
           <button 
-            className="text-purple-600 text-sm px-3 py-1 rounded hover:bg-purple-50 disabled:opacity-60" 
+                            className="text-blue-600 text-sm px-3 py-1 rounded hover:bg-blue-50 disabled:opacity-60" 
             onClick={handleLoadMore} 
             disabled={loading}
           >
@@ -339,7 +339,7 @@ function ParentCommentList({ postId }) {
           
           {c.replyCount > 0 && (
             <button
-              className="text-purple-600 text-xs mt-2 ml-3"
+                              className="text-blue-600 text-xs mt-2 ml-3"
               onClick={() => toggleReplies(c.id)}
             >
               {openReplies[c.id] ? '收起回复' : `查看${c.replyCount}条回复`}
@@ -372,7 +372,7 @@ function CommentSection({ postId }) {
   if (!isAuthenticated) {
     return (
       <div className="bg-white/80 rounded-lg p-8 mt-10 text-center text-gray-500 shadow">
-        请 <span className="text-purple-600 font-bold cursor-pointer" onClick={openLoginModal}>登录</span> 后查看和发布评论
+                      请 <span className="text-blue-600 font-bold cursor-pointer" onClick={openLoginModal}>登录</span> 后查看和发布评论
       </div>
     );
   }
@@ -479,21 +479,21 @@ const PostDetail = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
-          <Particles
-            className="absolute inset-0"
-            quantity={300}
-            ease={80}
-            color="#a855f7"
-            refresh
-          />
-          <div className="relative z-10 flex items-center justify-center min-h-screen">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-600 mx-auto mb-4"></div>
-              <p className="text-gray-600">正在加载文章内容...</p>
-            </div>
+              <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
+        <Particles
+          className="fixed inset-0 pointer-events-none"
+          quantity={300}
+          ease={80}
+          color="#3b82f6"
+          refresh
+        />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">正在加载文章内容...</p>
           </div>
         </div>
+      </div>
       </>
     );
   }
@@ -503,36 +503,36 @@ const PostDetail = () => {
     return (
       <>
         <Navbar />
-        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 pt-16 relative">
-          <Particles
-            className="absolute inset-0"
-            quantity={300}
-            ease={80}
-            color="#a855f7"
-            refresh
-          />
-          <div className="relative z-10 flex items-center justify-center min-h-screen">
-            <div className="text-center">
-              <div className="text-red-400 text-6xl mb-4">⚠️</div>
-              <h3 className="text-xl font-medium text-gray-700 mb-2">加载失败</h3>
-              <p className="text-gray-500 mb-4">{error}</p>
-              <div className="space-x-4">
-                <button 
-                  onClick={() => fetchPostDetail()}
-                  className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-200"
-                >
-                  重试
-                </button>
-                <button 
-                  onClick={handleBackToBlog}
-                  className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200"
-                >
-                  返回博客
-                </button>
-              </div>
+              <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
+        <Particles
+          className="fixed inset-0 pointer-events-none"
+          quantity={300}
+          ease={80}
+          color="#3b82f6"
+          refresh
+        />
+        <div className="relative z-10 flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="text-red-400 text-6xl mb-4">⚠️</div>
+            <h3 className="text-xl font-medium text-gray-700 mb-2">加载失败</h3>
+            <p className="text-gray-500 mb-4">{error}</p>
+            <div className="space-x-4">
+              <button 
+                onClick={() => fetchPostDetail()}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+              >
+                重试
+              </button>
+              <button 
+                onClick={handleBackToBlog}
+                className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200"
+              >
+                返回博客
+              </button>
             </div>
           </div>
         </div>
+      </div>
       </>
     );
   }
@@ -543,7 +543,7 @@ const PostDetail = () => {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
         {/* 粒子背景效果 */}
         <Particles
-          className="absolute inset-0"
+          className="fixed inset-0 pointer-events-none"
           quantity={300}
           ease={80}
           color="#3b82f6"
@@ -628,7 +628,7 @@ const PostDetail = () => {
                   </div>
                   {/* 文章统计信息 */}
                   {(post.readingTime || post.wordCount) && (
-                    <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-4 mb-8">
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 mb-8">
                       <div className="flex justify-center gap-6 text-sm text-gray-600">
                         {post.readingTime && (
                           <span>
@@ -695,7 +695,7 @@ const PostDetail = () => {
                         // 自定义代码行内样式
                         code: ({ inline, children, ...props }) => 
                           inline ? (
-                            <code className="bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded text-sm font-medium" {...props}>
+                            <code className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded text-sm font-medium" {...props}>
                               {children}
                             </code>
                           ) : (
@@ -707,7 +707,7 @@ const PostDetail = () => {
                             href={href} 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            className="text-purple-600 hover:text-purple-700 hover:underline font-medium"
+                            className="text-blue-600 hover:text-blue-700 hover:underline font-medium"
                             {...props}
                           >
                             {children}
@@ -754,7 +754,7 @@ const PostDetail = () => {
                         ),
                         // 自定义引用块样式  
                         blockquote: ({ children, ...props }) => (
-                          <blockquote className="border-l-4 border-purple-500 bg-purple-50/50 pl-6 py-4 my-6 italic" {...props}>
+                          <blockquote className="border-l-4 border-blue-500 bg-blue-50/50 pl-6 py-4 my-6 italic" {...props}>
                             <div className="text-gray-600">
                               {children}
                             </div>

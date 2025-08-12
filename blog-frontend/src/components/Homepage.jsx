@@ -45,13 +45,13 @@ const Homepage = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 relative">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 relative">
       {/* 粒子背景效果 - 使用官方MagicUI组件 */}
       <Particles
-        className="absolute inset-0"
+        className="fixed inset-0 pointer-events-none"
         quantity={300}
         ease={80}
-        color="#a855f7"
+        color="#3b82f6"
         refresh
       />
       
@@ -67,7 +67,7 @@ const Homepage = () => {
               
               <div className="text-2xl sm:text-3xl lg:text-4xl text-gray-600 mb-8 h-12">
                 我是一名{' '}
-                <span className="text-purple-600 font-semibold">
+                <span className="text-blue-600 font-semibold">
                   {typedText}
                   <span className="animate-pulse">|</span>
                 </span>
@@ -82,13 +82,13 @@ const Homepage = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in">
               <Link
                 to="/about"
-                className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-glow"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-glow"
               >
                 了解我的信息
               </Link>
               <Link
                 to="/blog"
-                className="border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white px-8 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105"
+                className="border-2 border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white px-8 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105"
               >
                 查看我的博客
               </Link>
@@ -108,7 +108,7 @@ const Homepage = () => {
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <a
               href="mailto:your-email@example.com"
-              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-full transition-all duration-300 hover:scale-105"
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-full transition-all duration-300 hover:scale-105"
             >
               <span>📧</span>
               <span>your-email@example.com</span>

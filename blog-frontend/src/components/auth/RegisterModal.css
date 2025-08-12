@@ -83,12 +83,12 @@
 }
 
 .progress-step.active .step-number {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
   color: white;
 }
 
 .progress-step.active .step-label {
-  color: #6366f1;
+  color: #3b82f6;
   font-weight: 600;
 }
 
@@ -108,7 +108,7 @@
   left: 0;
   height: 100%;
   width: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
   transition: width 0.3s ease;
 }
 
@@ -120,7 +120,7 @@
 .register-btn {
   width: 100%;
   padding: 0.875rem 1rem;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
   color: white;
   border: none;
   border-radius: 8px;
@@ -132,9 +132,9 @@
 }
 
 .register-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5b5bd6, #7c3aed);
+  background: linear-gradient(135deg, #2563eb, #5b5bd6);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
 }
 
 .register-btn:active:not(:disabled) {
@@ -166,7 +166,7 @@
 }
 
 .verification-text strong {
-  color: #6366f1;
+  color: #3b82f6;
   font-weight: 600;
 }
 
