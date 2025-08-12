@@ -2,7 +2,6 @@ package com.hong.blogbackend.dto;
 
 import lombok.Data;
 import java.sql.Timestamp;
-import com.hong.blogbackend.dto.CommentUserInfoDTO;
 
 /**
  * 评论列表项DTO

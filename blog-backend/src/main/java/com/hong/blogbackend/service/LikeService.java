@@ -1,7 +1,5 @@
 package com.hong.blogbackend.service;
 
-import com.hong.blogbackend.entity.UserLike;
-
 public interface LikeService {
 
     boolean toggleLike(Long userId, Integer targetType, Long targetId);

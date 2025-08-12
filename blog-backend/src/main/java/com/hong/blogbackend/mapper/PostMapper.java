@@ -1,6 +1,5 @@
 package com.hong.blogbackend.mapper;
 
-import com.hong.blogbackend.entity.Post;
 import com.hong.blogbackend.dto.PostListDTO;
 import com.hong.blogbackend.dto.PostDetailDTO;
 import org.apache.ibatis.annotations.*;
