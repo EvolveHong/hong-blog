@@ -112,7 +112,11 @@ public class SecurityConfig {
             "http://localhost:5173",  // Vite开发服务器
             "http://localhost:3000",  // React开发服务器备用端口
             "http://127.0.0.1:5173",
-            "http://127.0.0.1:3000"
+            "http://127.0.0.1:3000",
+            "http://your-domain.com", // 生产环境域名（占位）
+            "https://your-domain.com", // 如果使用HTTPS
+            "https://your-domain.com", // 域名
+            "http://your-domain.com"  // HTTP版本
         ));
         
         // 允许的HTTP方法

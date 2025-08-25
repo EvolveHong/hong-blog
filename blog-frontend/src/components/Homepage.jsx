@@ -8,9 +8,9 @@ const Homepage = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   
   const roles = [
-    '全栈开发者',
-    '技术博主',
-    '终身学习者'
+    '全栈开发工程师',
+    '终身学习者',
+    '乐观主义者'
   ];
 
   useEffect(() => {

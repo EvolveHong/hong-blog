@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { config } from '../config/env.js';
 
 // 创建axios实例
 const httpClient = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: config.apiUrl,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

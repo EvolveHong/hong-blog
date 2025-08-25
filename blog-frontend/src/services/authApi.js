@@ -9,7 +9,7 @@ export const authApi = {
    * @param {Object} data - { email, type }
    * @returns {Promise}
    */
-  sendVerificationCode: async (data) => {
+  sendCode: async (data) => {
     try {
       const response = await httpUtils.post('/api/auth/send-code', data);
       return response.data;
@@ -50,7 +50,7 @@ export const authApi = {
    * 获取当前用户信息
    * @returns {Promise}
    */
-  getCurrentUser: async () => {
+  getProfile: async () => {
     try {
       const response = await httpUtils.get('/api/auth/profile');
       return response.data;
@@ -64,7 +64,7 @@ export const authApi = {
    * @param {Object} data - 用户信息
    * @returns {Promise}
    */
-  updateUserInfo: async (data) => {
+  updateProfile: async (data) => {
     try {
       const response = await httpUtils.put('/api/auth/profile', data);
       return response.data;
