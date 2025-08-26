@@ -116,7 +116,9 @@ public class SecurityConfig {
             "http://your-domain.com", // 生产环境域名（占位）
             "https://your-domain.com", // 如果使用HTTPS
             "https://your-domain.com", // 域名
-            "http://your-domain.com"  // HTTP版本
+            "http://your-domain.com", // HTTP版本
+            "https://your-custom-domain.com", // 域名
+            "http://your-custom-domain.com" // HTTP版本
         ));
         
         // 允许的HTTP方法
