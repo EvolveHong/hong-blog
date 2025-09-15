@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
-import { Particles } from '@/components/magicui/particles';
+const Particles = lazy(() => import('@/components/magicui/particles').then(m => ({ default: m.Particles })));
 import { blogApi } from '../services/blogApi';
 import { toggleLike } from '../services/likeApi';
 import { useAuth } from '../contexts/AuthContext';
@@ -209,13 +209,15 @@ const Blog = () => {
       <Navbar />
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pt-16 relative">
         {/* 粒子背景效果 */}
-        <Particles
-          className="fixed inset-0 pointer-events-none"
-          quantity={300}
-          ease={80}
-          color="#3b82f6"
-          refresh
-        />
+        <Suspense fallback={null}>
+          <Particles
+            className="fixed inset-0 pointer-events-none"
+            quantity={300}
+            ease={80}
+            color="#3b82f6"
+            refresh
+          />
+        </Suspense>
         
         {/* 博客头部 */}
         <div className="relative z-10 py-12 px-4 sm:px-6 lg:px-8">
