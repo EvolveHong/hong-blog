@@ -402,8 +402,8 @@ function CommentSection({ postId }) {
   
   if (!isAuthenticated) {
     return (
-      <div className="bg-white/80 rounded-lg p-8 mt-10 text-center text-gray-500 shadow">
-                      请 <span className="text-blue-600 font-bold cursor-pointer" onClick={openLoginModal}>登录</span> 后查看和发布评论
+      <div className="bg-white/80 rounded-lg p-4 text-center text-gray-400 shadow min-h-[120px] flex items-center justify-center">
+        请 <span className="text-blue-600 font-bold cursor-pointer" onClick={openLoginModal}>登录</span> 后查看和发布评论
       </div>
     );
   }
@@ -588,7 +588,7 @@ const PostDetail = () => {
               className="hidden lg:block"
               style={{ position: 'fixed', left: 0, top: 'calc(4rem + 0.5rem)', width: '24.5%', height: 'fit-content' }}
             >
-              <div className="h-full bg-white/80 rounded-lg shadow p-4 text-center text-gray-400">
+              <div className="h-full bg-white/80 rounded-lg shadow p-4 text-center text-gray-400 min-h-[120px] flex items-center justify-center">
                 更多功能正在开发中
               </div>
             </div>
