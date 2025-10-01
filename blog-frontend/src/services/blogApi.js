@@ -33,4 +33,10 @@ export const blogApi = {
     const response = await httpUtils.post('/api/comments', { postId, parentId, content });
     return response.data;
   },
+
+  // 删除评论
+  deleteComment: async (commentId) => {
+    const response = await httpUtils.post('/api/comments/delete', commentId);
+    return response.data;
+  },
 };

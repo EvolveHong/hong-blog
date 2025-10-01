@@ -1,7 +1,9 @@
 package com.hong.blogbackend.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hong.blogbackend.dto.PostListDTO;
 import com.hong.blogbackend.dto.PostDetailDTO;
+import com.hong.blogbackend.entity.Post;
 import org.apache.ibatis.annotations.*;
 import java.util.List;
 
@@ -9,7 +11,7 @@ import java.util.List;
  * 文章Mapper接口
  */
 @Mapper
-public interface PostMapper {
+public interface PostMapper extends BaseMapper<Post> {
     
     /**
      * 查询文章列表（分页）
@@ -61,6 +63,13 @@ public interface PostMapper {
      * @return 影响行数
      */
     int incrementCommentCount(@Param("id") Long id);
+
+    /**
+     * 减少文章评论数
+     * @param id 文章ID
+     * @return 影响行数
+     */
+    int decrementCommentCount(@Param("id") Long id);
 
     /**
      * 增加文章点赞数

@@ -173,6 +173,11 @@
         UPDATE post SET comment_count = comment_count + 1 WHERE id = #{id}
     </update>
 
+    <!-- 减少评论数 -->
+    <update id="decrementCommentCount" parameterType="long">
+        UPDATE post SET comment_count = GREATEST(0, comment_count - 1) WHERE id = #{id}
+    </update>
+
     <!-- 增加点赞数量 -->
     <update id="incrementLikeCount" parameterType="long">
         UPDATE post SET like_count = like_count + 1 WHERE id = #{id}

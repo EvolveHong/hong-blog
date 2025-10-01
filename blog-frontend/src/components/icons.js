@@ -7,7 +7,8 @@ import {
   Github,
   Mail,
   Sun,
-  Moon
+  Moon,
+  Trash
 } from 'lucide-react';
 
 export const Icons = {
@@ -19,5 +20,6 @@ export const Icons = {
   github: Github,
   email: Mail,
   sun: Sun,
-  moon: Moon
+  moon: Moon,
+  trash: Trash
 };

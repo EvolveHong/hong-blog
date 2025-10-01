@@ -24,28 +24,6 @@ public class CommentController {
     private final CommentService commentService;
 
     /**
-     * 添加评论
-     * @param requestBody 评论请求体
-     * @param authentication 登录信息
-     * @param request HttpServletRequest
-     * @return 添加结果
-     */
-    @PostMapping
-    public ApiResponse<Long> addComment(@RequestBody @Validated CommentAddRequest requestBody,
-                                        Authentication authentication,
-                                        HttpServletRequest request) {
-        Long userId = (Long) authentication.getPrincipal();
-        String ip = IpUtils.getClientIp(request);
-        try {
-            Long commentId = commentService.addComment(requestBody, userId, ip);
-            return ApiResponse.success(commentId);
-        } catch (Exception e) {
-            log.error("添加评论失败", e);
-            return ApiResponse.error("添加评论失败：" + e.getMessage());
-        }
-    }
-
-    /**
      * 分页获取父评论
      * @param postId 文章ID
      * @param cursor 游标
@@ -89,5 +67,46 @@ public class CommentController {
         }
         
         return commentService.getReplyComments(parentId, cursor, limit, userId);
+    }
+
+    /**
+     * 添加评论
+     * @param requestBody 评论请求体
+     * @param authentication 登录信息
+     * @param request HttpServletRequest
+     * @return 添加结果
+     */
+    @PostMapping
+    public ApiResponse<Long> addComment(@RequestBody @Validated CommentAddRequest requestBody,
+                                        Authentication authentication,
+                                        HttpServletRequest request) {
+        Long userId = (Long) authentication.getPrincipal();
+        String ip = IpUtils.getClientIp(request);
+        try {
+            Long commentId = commentService.addComment(requestBody, userId, ip);
+            return ApiResponse.success(commentId);
+        } catch (Exception e) {
+            log.error("添加评论失败", e);
+            return ApiResponse.error("添加评论失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 删除评论
+     * @param commentId 评论ID
+     * @param authentication 登录信息
+     * @return 删除结果
+     */
+    @PostMapping("/delete")
+    public ApiResponse<Void> deleteComment(@RequestBody @Validated Long commentId,
+                                           Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        try {
+            commentService.deleteComment(commentId, userId);
+            return ApiResponse.success();
+        } catch (Exception e) {
+            log.error("删除评论失败", e);
+            return ApiResponse.error("删除评论失败：" + e.getMessage());
+        }
     }
 }

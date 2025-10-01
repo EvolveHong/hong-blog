@@ -25,6 +25,28 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
     private final PostMapper postMapper;
 
+    @Override
+    public ApiResponse<Map<String, Object>> getParentComments(Long postId, Long cursor, Integer limit, Long userId) {
+        if (limit == null || limit <= 0) limit = 10;
+        List<CommentListItemDTO> list = commentMapper.selectParentComments(postId, cursor, limit, userId);
+        Long nextCursor = (list.size() == limit) ? list.getLast().getId() : 0L;
+        Map<String, Object> data = new java.util.HashMap<>();
+        data.put("list", list);
+        data.put("next_cursor", nextCursor);
+        return ApiResponse.success(data);
+    }
+
+    @Override
+    public ApiResponse<Map<String, Object>> getReplyComments(Long parentId, Long cursor, Integer limit, Long userId) {
+        if (limit == null || limit <= 0) limit = 5;
+        List<CommentListItemDTO> list = commentMapper.selectReplyComments(parentId, cursor, limit, userId);
+        Long nextCursor = (list.size() == limit) ? list.getLast().getId() : 0L;
+        Map<String, Object> data = new java.util.HashMap<>();
+        data.put("list", list);
+        data.put("next_cursor", nextCursor);
+        return ApiResponse.success(data);
+    }
+
     /**
      * 添加评论，插入评论表并更新文章评论数
      * @param request 评论请求
@@ -50,25 +72,30 @@ public class CommentServiceImpl implements CommentService {
         return comment.getId();
     }
 
+    /**
+     * 删除评论，删除评论表并更新文章评论数
+     * @param commentId 评论ID
+     * @param userId 用户ID
+     */
     @Override
-    public ApiResponse<Map<String, Object>> getParentComments(Long postId, Long cursor, Integer limit, Long userId) {
-        if (limit == null || limit <= 0) limit = 10;
-        List<CommentListItemDTO> list = commentMapper.selectParentComments(postId, cursor, limit, userId);
-        Long nextCursor = (list.size() == limit) ? list.get(list.size() - 1).getId() : 0L;
-        Map<String, Object> data = new java.util.HashMap<>();
-        data.put("list", list);
-        data.put("next_cursor", nextCursor);
-        return ApiResponse.success(data);
-    }
-
-    @Override
-    public ApiResponse<Map<String, Object>> getReplyComments(Long parentId, Long cursor, Integer limit, Long userId) {
-        if (limit == null || limit <= 0) limit = 5;
-        List<CommentListItemDTO> list = commentMapper.selectReplyComments(parentId, cursor, limit, userId);
-        Long nextCursor = (list.size() == limit) ? list.get(list.size() - 1).getId() : 0L;
-        Map<String, Object> data = new java.util.HashMap<>();
-        data.put("list", list);
-        data.put("next_cursor", nextCursor);
-        return ApiResponse.success(data);
+    @Transactional
+    public void deleteComment(Long commentId, Long userId){
+        // 检查评论是否存在
+        Comment comment = commentMapper.selectById(commentId);
+        if(comment == null){
+            throw new IllegalArgumentException("评论不存在");
+        }
+        // 检查用户是否有权限删除
+        if(!comment.getUserId().equals(userId)){
+            throw new IllegalArgumentException("您没有权限删除此评论");
+        }
+        // 检查评论是否已被删除
+        if(comment.getStatus() == 2 || comment.getStatus() == 0){
+            throw new IllegalArgumentException("评论已被删除或还未审核通过");
+        }
+        // 删除评论
+        commentMapper.softDeleteById(commentId);
+        // 更新文章评论数
+        postMapper.decrementCommentCount(comment.getPostId());
     }
 }

@@ -110,6 +110,25 @@ function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
     setShowReplyInput(false);
   };
 
+  // 后端DTO提供的是 comment.userId，而非 userInfo.id
+  const canDelete = !!user && Number(comment.userId) === Number(user.id);
+
+  const handleDelete = async () => {
+    if (!isAuthenticated || !canDelete) return;
+    if (!window.confirm('确定删除该评论吗？此操作不可恢复')) return;
+    try {
+      const res = await blogApi.deleteComment(comment.id);
+      if (res.code === 200) {
+        onReplySuccess && onReplySuccess();
+      } else {
+        alert(res.message || '删除评论失败');
+      }
+    } catch (e) {
+      console.error('删除评论失败:', e);
+      alert('删除评论失败，请稍后重试');
+    }
+  };
+
   return (
     <div 
       className={`mb-2 p-2 rounded relative group ${isReply ? 'bg-gray-50 ml-4' : 'bg-white border-b'}`}
@@ -129,15 +148,27 @@ function CommentItem({ comment, isReply = false, postId, onReplySuccess }) {
           <span className="text-xs text-gray-400">{comment.createdTime}</span>
         </div>
         
-        {/* 悬停显示回复按钮 */}
+        {/* 悬停显示操作按钮（回复 / 删除） */}
         {user && isHovered && (
-          <button
-            className="flex items-center gap-1 px-2 py-1 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors"
-            onClick={handleReply}
-          >
-            <Icons.reply className="w-3 h-3" />
-            回复
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="flex items-center gap-1 px-2 py-1 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors"
+              onClick={handleReply}
+            >
+              <Icons.reply className="w-3 h-3" />
+              回复
+            </button>
+            {canDelete && (
+              <button
+                className="flex items-center gap-1 px-2 py-1 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                onClick={handleDelete}
+                title="删除评论"
+              >
+                <Icons.trash className="w-3 h-3" />
+                删除
+              </button>
+            )}
+          </div>
         )}
       </div>
       

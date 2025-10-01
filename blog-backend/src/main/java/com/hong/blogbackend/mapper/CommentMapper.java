@@ -1,5 +1,6 @@
 package com.hong.blogbackend.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.hong.blogbackend.entity.Comment;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -11,7 +12,7 @@ import com.hong.blogbackend.dto.CommentListItemDTO;
  * 评论Mapper接口
  */
 @Mapper
-public interface CommentMapper {
+public interface CommentMapper extends BaseMapper<Comment> {
     /**
      * 插入评论
      * @param comment 评论实体
@@ -65,4 +66,11 @@ public interface CommentMapper {
      * @return 影响行数
      */
     int decrementLikeCount(@Param("id") Long id);
+
+    /**
+     * 软删除评论
+     * @param id 评论ID
+     * @return 影响行数
+     */
+    int softDeleteById(@Param("id") Long id);
 }
