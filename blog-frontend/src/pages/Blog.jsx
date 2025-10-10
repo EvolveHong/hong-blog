@@ -16,6 +16,8 @@ const Blog = () => {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null); // null表示"全部"
   const [pagination, setPagination] = useState({
     current: 1,
     size: 10,
@@ -27,13 +29,18 @@ const Blog = () => {
   const currentPage = parseInt(searchParams.get('page')) || 1;
 
   // 获取文章列表
-  const fetchPosts = async (page = currentPage) => {
+  const fetchPosts = async (page = currentPage, categoryId = selectedCategoryId) => {
     try {
       setLoading(true);
       const requestParams = {
         current: page,
         size: 10
       };
+
+      // 如果选择了分类，添加categoryId参数
+      if (categoryId !== null) {
+        requestParams.categoryId = categoryId;
+      }
 
       const response = await blogApi.getPosts(requestParams);
       if (response.code === 200) {
@@ -56,9 +63,25 @@ const Blog = () => {
     }
   };
 
+  // 获取分类列表
+  const fetchCategories = async () => {
+    try {
+      const response = await blogApi.getCategories();
+      if (response.code === 200) {
+        setCategories(response.data || []);
+      }
+    } catch (error) {
+      console.error('获取分类列表失败:', error);
+    }
+  };
+
   // 初始化数据 - 根据URL参数加载对应页面
   useEffect(() => {
-    fetchPosts(currentPage);
+    // 同时获取文章列表和分类列表
+    Promise.all([
+      fetchPosts(currentPage),
+      fetchCategories()
+    ]);
     
     // 更新页面标题
     if (currentPage === 1) {
@@ -126,6 +149,24 @@ const Blog = () => {
     } catch (error) {
       console.error('点赞失败:', error);
     }
+  };
+
+  // 处理分类点击
+  const handleCategoryClick = (categoryId) => {
+    if (categoryId === selectedCategoryId) return; // 如果点击的是当前选中的分类，不做处理
+    
+    setSelectedCategoryId(categoryId);
+    // 重置到第一页并重新获取文章
+    fetchPosts(1, categoryId);
+    
+    // 更新URL参数
+    setSearchParams({}); // 重置到第一页
+    
+    // 平滑滚动到页面顶部
+    window.scrollTo({ 
+      top: 0, 
+      behavior: 'smooth' 
+    });
   };
 
   // 处理页码变更 - 更新URL参数
@@ -229,9 +270,95 @@ const Blog = () => {
 
         {/* 博客内容 */}
         <div className="relative z-10 px-4 sm:px-6 lg:px-8 pb-16">
-          <div className="max-w-4xl mx-auto">
-            {/* 文章列表页面 */}
-            <div className="space-y-6 relative">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex gap-8">
+              {/* 左侧分类列表 */}
+              <div className="w-72 flex-shrink-0">
+                <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6 sticky top-24">
+                  <div className="flex items-center gap-2 mb-6">
+                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                      <Icons.folder className="w-4 h-4 text-white" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900">文章分类</h3>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    {/* 全部选项 */}
+                    <button
+                      onClick={() => handleCategoryClick(null)}
+                      className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-200 group ${
+                        selectedCategoryId === null
+                          ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 font-medium shadow-sm border border-blue-200'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-2 h-2 rounded-full transition-colors duration-200 ${
+                            selectedCategoryId === null ? 'bg-blue-500' : 'bg-gray-400 group-hover:bg-gray-600'
+                          }`} />
+                          <span className="flex items-center gap-2">
+                            <Icons.grid3x3 className="w-4 h-4" />
+                            全部
+                          </span>
+                        </div>
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium transition-colors duration-200 ${
+                          selectedCategoryId === null 
+                            ? 'bg-blue-100 text-blue-600' 
+                            : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200 group-hover:text-gray-600'
+                        }`}>
+                          {pagination.total}
+                        </div>
+                      </div>
+                    </button>
+                    
+                    {/* 分类列表 */}
+                    {categories.map(category => (
+                      <button
+                        key={category.id}
+                        onClick={() => handleCategoryClick(category.id)}
+                        className={`w-full text-left px-4 py-3 rounded-xl transition-all duration-200 group ${
+                          selectedCategoryId === category.id
+                            ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 font-medium shadow-sm border border-blue-200'
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-2 h-2 rounded-full transition-colors duration-200 ${
+                              selectedCategoryId === category.id ? 'bg-blue-500' : 'bg-gray-400 group-hover:bg-gray-600'
+                            }`} />
+                            <span className="flex items-center gap-2">
+                              <Icons.folder className="w-4 h-4" />
+                              {category.name}
+                            </span>
+                          </div>
+                          <div className={`px-2 py-1 rounded-full text-xs font-medium transition-colors duration-200 ${
+                            selectedCategoryId === category.id 
+                              ? 'bg-blue-100 text-blue-600' 
+                              : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200 group-hover:text-gray-600'
+                          }`}>
+                            {category.postCount}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  
+                  {/* 底部装饰 */}
+                  <div className="mt-6 pt-4 border-t border-gray-100">
+                    <div className="flex items-center justify-center text-xs text-gray-400">
+                      <Icons.sparkles className="w-3 h-3 mr-1" />
+                      共 {categories.length} 个分类
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 右侧文章列表 */}
+              <div className="flex-1">
+                {/* 文章列表页面 */}
+                <div className="space-y-6 relative">
               {/* 页面切换时的加载遮罩 */}
               {loading && posts.length > 0 && (
                 <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-20 rounded-lg">
@@ -348,16 +475,18 @@ const Blog = () => {
                 showQuickJumper={true}
                 showTotal={true}
               />
-            </div>
-            
-            {/* 空状态 */}
-            {posts.length === 0 && !loading && (
-              <div className="text-center py-16">
-                <div className="text-gray-400 text-6xl mb-4">📝</div>
-                <h3 className="text-xl font-medium text-gray-500 mb-2">暂无文章</h3>
-                <p className="text-gray-400">还没有发布任何文章</p>
+                </div>
+                
+                {/* 空状态 */}
+                {posts.length === 0 && !loading && (
+                  <div className="text-center py-16">
+                    <div className="text-gray-400 text-6xl mb-4">📝</div>
+                    <h3 className="text-xl font-medium text-gray-500 mb-2">暂无文章</h3>
+                    <p className="text-gray-400">还没有发布任何文章</p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

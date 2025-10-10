@@ -6,7 +6,7 @@
 
 ```bash
 # 开发环境配置
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_API_BASE_URL=http://localhost:8080
 VITE_SITE_URL=http://localhost:3000
 ```
 
@@ -86,7 +86,7 @@ server {
 ```bash
 # 如果暂时没有域名，可以使用IP
 VITE_SITE_URL=http://your-server-ip
-VITE_API_BASE_URL=http://your-server-ip:8080/api
+VITE_API_BASE_URL=http://your-server-ip:8080
 npm run build
 ```
 

@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
 import org.springframework.security.core.Authentication;
@@ -25,7 +24,7 @@ import com.hong.blogbackend.util.IpUtils;
 @RequiredArgsConstructor
 @Validated
 public class PostController {
-    
+
     private final PostService postService;
     
     /**

@@ -426,7 +426,64 @@ const PostDetail = () => {
   const [error, setError] = useState(null);
   const [postLikeCount, setPostLikeCount] = useState(0);
   const [isPostLiked, setIsPostLiked] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const [categoryPosts, setCategoryPosts] = useState([]);
+  const [categoryPagination, setCategoryPagination] = useState({
+    current: 1,
+    size: 5,
+    total: 0,
+    totalPages: 0
+  });
+  const [categoryLoading, setCategoryLoading] = useState(false);
   const { user, isAuthenticated, openLoginModal } = useAuth();
+
+  // 获取分类列表
+  const fetchCategories = async () => {
+    try {
+      const response = await blogApi.getCategories();
+      if (response.code === 200) {
+        setCategories(response.data || []);
+      }
+    } catch (error) {
+      console.error('获取分类列表失败:', error);
+    }
+  };
+
+  // 获取分类下的文章列表
+  const fetchCategoryPosts = async (categoryId, page = 1) => {
+    try {
+      setCategoryLoading(true);
+      const requestParams = {
+        current: page,
+        size: 5
+      };
+
+      if (categoryId !== null) {
+        requestParams.categoryId = categoryId;
+      }
+
+      const response = await blogApi.getPosts(requestParams);
+      if (response.code === 200) {
+        if (page === 1) {
+          setCategoryPosts(response.data.records || []);
+        } else {
+          setCategoryPosts(prev => [...prev, ...(response.data.records || [])]);
+        }
+        
+        setCategoryPagination({
+          current: response.data.current || page,
+          size: response.data.size || 5,
+          total: response.data.total || 0,
+          totalPages: response.data.pages || 0
+        });
+      }
+    } catch (error) {
+      console.error('获取分类文章列表失败:', error);
+    } finally {
+      setCategoryLoading(false);
+    }
+  };
 
   // 获取文章详情
   const fetchPostDetail = async () => {
@@ -441,6 +498,12 @@ const PostDetail = () => {
         setIsPostLiked(response.data.isLiked || false);
         // 更新页面标题
         document.title = `${response.data.title} - 技术博客`;
+        
+        // 自动选择当前文章的分类并加载相关文章
+        if (response.data.categoryId) {
+          setSelectedCategoryId(response.data.categoryId);
+          fetchCategoryPosts(response.data.categoryId, 1);
+        }
       } else {
         setError(response.message || '获取文章详情失败');
       }
@@ -464,6 +527,9 @@ const PostDetail = () => {
       setLoading(false);
     }
 
+    // 获取分类列表
+    fetchCategories();
+
     // 清理函数：组件卸载时恢复页面标题
     return () => {
       document.title = '技术博客';
@@ -471,6 +537,27 @@ const PostDetail = () => {
   }, [id]);
 
   
+
+  // 处理分类选择
+  const handleCategoryClick = (categoryId) => {
+    if (categoryId === selectedCategoryId) return;
+    
+    setSelectedCategoryId(categoryId);
+    setCategoryPosts([]);
+    fetchCategoryPosts(categoryId, 1);
+  };
+
+  // 处理加载更多文章
+  const handleLoadMore = () => {
+    if (categoryPagination.current < categoryPagination.totalPages) {
+      fetchCategoryPosts(selectedCategoryId, categoryPagination.current + 1);
+    }
+  };
+
+  // 处理文章点击
+  const handlePostClick = (postId) => {
+    navigate(`/blog/post/${postId}`);
+  };
 
   const handlePostLike = async () => {
     if (!isAuthenticated) {
@@ -588,8 +675,108 @@ const PostDetail = () => {
               className="hidden lg:block"
               style={{ position: 'fixed', left: 0, top: 'calc(4rem + 0.5rem)', width: '24.5%', height: 'fit-content' }}
             >
-              <div className="h-full bg-white/80 rounded-lg shadow p-4 text-center text-gray-400 min-h-[120px] flex items-center justify-center">
-                更多功能正在开发中
+              <div className="h-full bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-gray-100 p-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <Icons.folder className="w-3 h-3 text-white" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-gray-900">相关文章</h3>
+                </div>
+                
+                <div className="space-y-1 mb-4">
+                  {/* 全部选项 */}
+                  <button
+                    onClick={() => handleCategoryClick(null)}
+                    className={`w-full text-left px-3 py-2 rounded-lg transition-all duration-200 text-xs ${
+                      selectedCategoryId === null
+                        ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 font-medium shadow-sm border border-blue-200'
+                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                          selectedCategoryId === null ? 'bg-blue-500' : 'bg-gray-400'
+                        }`} />
+                        <Icons.grid3x3 className="w-3 h-3" />
+                        <span>全部</span>
+                      </div>
+                    </div>
+                  </button>
+                  
+                  {/* 分类列表 */}
+                  {categories.map(category => (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category.id)}
+                      className={`w-full text-left px-3 py-2 rounded-lg transition-all duration-200 text-xs ${
+                        selectedCategoryId === category.id
+                          ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 font-medium shadow-sm border border-blue-200'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                            selectedCategoryId === category.id ? 'bg-blue-500' : 'bg-gray-400'
+                          }`} />
+                          <Icons.folder className="w-3 h-3" />
+                          <span className="truncate">{category.name}</span>
+                        </div>
+                        <span className="text-xs text-gray-500">({category.postCount})</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+                
+                {/* 文章列表 */}
+                {selectedCategoryId !== null && (
+                  <div className="border-t border-gray-100 pt-3">
+                    <div className="text-xs text-gray-500 mb-2">
+                      {categories.find(c => c.id === selectedCategoryId)?.name} 相关文章
+                    </div>
+                    <div className="space-y-2">
+                      {categoryPosts.map(post => (
+                        <div
+                          key={post.id}
+                          onClick={() => handlePostClick(post.id)}
+                          className={`p-2 rounded-lg cursor-pointer transition-colors duration-200 border ${
+                            post.id === parseInt(id) 
+                              ? 'bg-blue-50 border-blue-200 shadow-sm' 
+                              : 'border-gray-100 hover:bg-gray-50'
+                          }`}
+                        >
+                          <div className={`text-xs font-medium line-clamp-2 transition-colors duration-200 ${
+                            post.id === parseInt(id)
+                              ? 'text-blue-700'
+                              : 'text-gray-900 hover:text-blue-600'
+                          }`}>
+                            {post.id === parseInt(id) && (
+                              <span className="inline-block w-1.5 h-1.5 bg-blue-500 rounded-full mr-2"></span>
+                            )}
+                            {post.title}
+                          </div>
+                          <div className={`text-xs mt-1 ${
+                            post.id === parseInt(id) ? 'text-blue-500' : 'text-gray-500'
+                          }`}>
+                            {post.publishTime}
+                          </div>
+                        </div>
+                      ))}
+                      
+                      {/* 加载更多按钮 */}
+                      {categoryPagination.current < categoryPagination.totalPages && (
+                        <button
+                          onClick={handleLoadMore}
+                          disabled={categoryLoading}
+                          className="w-full text-xs text-blue-600 hover:text-blue-700 py-2 px-3 rounded-lg hover:bg-blue-50 transition-colors duration-200 disabled:opacity-50"
+                        >
+                          {categoryLoading ? '加载中...' : '展示更多'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
             {/* 中间文章内容栏 */}

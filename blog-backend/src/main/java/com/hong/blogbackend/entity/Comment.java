@@ -1,6 +1,9 @@
 package com.hong.blogbackend.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import java.sql.Timestamp;
 
 /**
@@ -8,6 +11,8 @@ import java.sql.Timestamp;
  * 对应数据库表 comment
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
+@TableName("comment")
 public class Comment {
 
     /**

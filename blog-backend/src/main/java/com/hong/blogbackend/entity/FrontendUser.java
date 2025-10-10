@@ -1,10 +1,8 @@
 package com.hong.blogbackend.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-
 import java.time.LocalDateTime;
 
 /**
@@ -12,9 +10,8 @@ import java.time.LocalDateTime;
  * 对应数据库表：frontend_user
  */
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
+@TableName("frontend_user")
 public class FrontendUser {
     
     /**

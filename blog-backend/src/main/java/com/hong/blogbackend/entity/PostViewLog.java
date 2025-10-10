@@ -1,6 +1,8 @@
 package com.hong.blogbackend.entity;
 
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import java.sql.Timestamp;
@@ -10,8 +12,8 @@ import java.sql.Timestamp;
  * 对应数据库表 post_view_log
  */
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@TableName("post_view_log")
 public class PostViewLog {
 
     /**

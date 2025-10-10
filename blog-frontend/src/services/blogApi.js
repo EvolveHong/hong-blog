@@ -39,4 +39,10 @@ export const blogApi = {
     const response = await httpUtils.post('/api/comments/delete', commentId);
     return response.data;
   },
+
+  // 获取分类列表
+  getCategories: async () => {
+    const response = await httpUtils.get('/api/categories/list');
+    return response.data;
+  },
 };

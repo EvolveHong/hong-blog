@@ -50,6 +50,9 @@ public class SecurityConfig {
                 // 公开接口：博客相关API
                 .requestMatchers("/api/posts/**").permitAll()
                 
+                // 公开接口：分类相关API
+                .requestMatchers("/api/categories/**").permitAll()
+                
                 // 公开接口：健康检查
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                 
