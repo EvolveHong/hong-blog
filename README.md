@@ -9,6 +9,7 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-38B2AC?logo=tailwindcss)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql)
 ![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?logo=redis)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ---
 
@@ -220,4 +221,4 @@ server {
 
 ## 📄 License
 
-本项目采用开源协议发布（如需开源，建议在仓库根目录添加 `LICENSE` 文件，例如 MIT License）。
+本项目基于 [MIT License](./LICENSE) 开源，详见 LICENSE 文件。
