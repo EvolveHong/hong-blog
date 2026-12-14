@@ -1,6 +1,7 @@
 package com.hong.blogbackend.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,6 +17,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
@@ -27,6 +30,9 @@ public class SecurityConfig {
     
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Value("${spring.web.cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000}")
+    private String corsAllowedOrigins;
     
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -110,19 +116,12 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        // 允许的源（开发环境）
-        configuration.setAllowedOrigins(Arrays.asList(
-            "http://localhost:5173",  // Vite开发服务器
-            "http://localhost:3000",  // React开发服务器备用端口
-            "http://127.0.0.1:5173",
-            "http://127.0.0.1:3000",
-            "http://your-domain.com", // 生产环境域名（占位）
-            "https://your-domain.com", // 如果使用HTTPS
-            "https://your-domain.com", // 域名
-            "http://your-domain.com", // HTTP版本
-            "https://your-custom-domain.com", // 域名
-            "http://your-custom-domain.com" // HTTP版本
-        ));
+        // 允许的源（从配置文件或环境变量 CORS_ALLOWED_ORIGINS 读取）
+        List<String> origins = Arrays.stream(corsAllowedOrigins.split(","))
+            .map(String::trim)
+            .filter(s -> !s.isEmpty())
+            .collect(Collectors.toList());
+        configuration.setAllowedOrigins(origins);
         
         // 允许的HTTP方法
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));

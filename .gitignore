@@ -1,0 +1,110 @@
+# =====================================================
+# IDE & Editor
+# =====================================================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+.vscode/*
+!.vscode/extensions.json
+.cursor/
+*.sublime-project
+*.sublime-workspace
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+
+# =====================================================
+# OS Generated Files
+# =====================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# =====================================================
+# Backend (Java / Maven / Spring Boot)
+# =====================================================
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+hs_err_pid*
+replay_pid*
+.mvn/wrapper/maven-wrapper.jar
+
+# =====================================================
+# Frontend (Node.js / Vite / React)
+# =====================================================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.eslintcache
+coverage/
+*.local
+*.tsbuildinfo
+
+# =====================================================
+# Logs & Temp Files
+# =====================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.pid
+*.seed
+*.pid.lock
+tmp/
+temp/
+
+# =====================================================
+# Secrets, Local Configs & Certificates
+# =====================================================
+.env
+.env.local
+.env.*.local
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml
+**/application-prod.properties
+**/application-prod.yml
+**/application-prod.yaml
+**/application-secret.*
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+
+# Local Private Ops Notes
+HongBlog相关文档.md
+

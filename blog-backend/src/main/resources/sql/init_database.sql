@@ -228,8 +228,8 @@ CREATE TABLE `user_like` (
 -- 初始化数据
 -- =====================================================
 
--- 插入管理员账号 (密码: password)
--- 生成方法: BCrypt.hashpw("password", BCrypt.gensalt(10))
+-- 插入示例管理员账号 (默认测试密码: password，上线前请务必修改)
+-- 生成方法: BCrypt.hashpw("your_strong_password", BCrypt.gensalt(10))
 INSERT INTO `admin_user` (`username`, `password`, `email`) VALUES 
 ('admin', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin@example.com');
 
@@ -419,7 +419,7 @@ INSERT INTO `comment` (`post_id`, `parent_id`, `user_id`, `author_ip`, `content`
 (1, NULL, 3, '192.168.1.103', 'Redis缓存策略这块确实是重点，我们项目也遇到了类似问题，准备参考这个方案。', 1, 12),
 (1, NULL, NULL, '120.79.23.45', '匿名用户路过，感谢分享这么实用的优化经验！', 1, 6),
 
--- 深度学习实践文章的评论  
+-- 示例技术文章评论
 (2, NULL, 2, '192.168.1.104', '这篇文章对深度学习图像处理的原理解析非常透彻，收获很大！', 1, 20),
 (2, NULL, 4, '192.168.1.105', '对计算机视觉的工程化落地很感兴趣，能否分享一下数据集预处理经验？', 1, 14),
 (2, 7, 1, '192.168.1.106', '@赵六 数据预处理主要包含尺寸归一化、数据增强和异常样本清洗。', 1, 7),
@@ -460,10 +460,10 @@ INSERT INTO `post_view_log` (`post_id`, `user_id`, `visitor_ip`, `user_agent`, `
 (1, NULL, '120.79.23.45', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101', 'https://juejin.cn/'),
 (1, NULL, '58.243.15.78', 'Mozilla/5.0 (Android 11; Mobile; rv:94.0) Gecko/94.0', 'https://segmentfault.com/'),
 
--- 深度学习实践文章浏览记录
-(2, 2, '192.168.1.104', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'https://hongblog.com/blog'),
+-- 深度学习文章浏览记录
+(2, 2, '192.168.1.104', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'https://example.com/blog'),
 (2, 4, '192.168.1.105', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'https://baidu.com/s?wd=深度学习实践'),
-(2, 5, '192.168.1.107', 'Mozilla/5.0 (Ubuntu; Linux x86_64; rv:94.0) Gecko/20100101', 'https://hongblog.com/'),
+(2, 5, '192.168.1.107', 'Mozilla/5.0 (Ubuntu; Linux x86_64; rv:94.0) Gecko/20100101', 'https://example.com/'),
 
 -- RAG文章浏览记录
 (3, 1, '192.168.1.108', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'https://hongblog.com/blog'),
